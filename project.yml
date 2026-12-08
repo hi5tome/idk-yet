@@ -13,8 +13,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.hihellohejo.retrogta
         PRODUCT_NAME: RetroGTA
-        MARKETING_VERSION: "3.8"
-        CURRENT_PROJECT_VERSION: "38"
+        MARKETING_VERSION: "3.9"
+        CURRENT_PROJECT_VERSION: "39"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_FILE: RetroGTA/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

@@ -69,7 +69,7 @@
   #bigmap canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
   #bigmap .mhead{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);color:#fff;font-size:24px;letter-spacing:4px;text-shadow:3px 3px 0 #000;font-style:italic}
   #bigmap .mleg{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:#fff;font-size:11px;text-align:center;text-shadow:2px 2px 0 #000;line-height:1.8;width:94%}
-  #bigmap .mleg i{display:inline-block;width:9px;height:9px;border:2px solid #000;margin:0 4px 0 10px;vertical-align:middle}
+  #bigmap .mleg i{display:inline-block;width:9px;height:9px;border:2px solid #000;margin:0 3px 0 7px;vertical-align:middle}
   #bigmap .mclose{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));color:#fff;font-size:26px;cursor:pointer;padding:6px 10px;text-shadow:2px 2px 0 #000}
   #jobhud{position:fixed;right:calc(18px + env(safe-area-inset-right));top:calc(110px + env(safe-area-inset-top));display:none;color:#3ad1ff;font-size:14px;text-align:right;text-shadow:2px 2px 0 #000;line-height:1.5;pointer-events:none;z-index:6}
   #jobbtn{right:calc(104px + env(safe-area-inset-right));bottom:calc(186px + env(safe-area-inset-bottom));width:66px;height:30px;font-size:11px;display:none}
@@ -6020,9 +6020,12 @@ for (const [, gb] of chunks) { const m = gb.mesh(vcMat); m.castShadow = m.receiv
 // ---- vegetation: camera-facing sprite trees, instanced per type (one draw call each)
 const vegTypes = {}, vegMats = [];
 // like his game: a tree (or palm) in front of the player dithers away around him so you can always see Jason
+const WIND = { value: 0 };
 const SEE = { pos: { value: new THREE.Vector2(-999, -999) }, depth: { value: 0 }, r: { value: 0 } };
 function seeThrough(m) {
   m.onBeforeCompile = sh => {
+    sh.uniforms.uWind = WIND;
+    if (m.userData.sway) sh.vertexShader = sh.vertexShader.replace('void main() {', 'uniform float uWind;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n  float ph = instanceMatrix[3].x * 0.21 + instanceMatrix[3].z * 0.17;\n  float gust = 0.6 + 0.4 * sin(uWind * 0.31 + instanceMatrix[3].x * 0.01);\n  transformed.x += sin(uWind * 1.7 + ph) * ' + m.userData.sway + ' * gust * max(position.y, 0.0);\n#endif');
     sh.uniforms.seePos = SEE.pos; sh.uniforms.seeDepth = SEE.depth; sh.uniforms.seeR = SEE.r;
     sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'uniform vec2 seePos; uniform float seeDepth; uniform float seeR;\nvoid main() {\n  if (seeR > 0.0 && gl_FragCoord.z < seeDepth && distance(gl_FragCoord.xy, seePos) < seeR && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 1.0) discard;');
   };
@@ -6052,6 +6055,25 @@ for (let n = 0; n < 9000 * FILL; n++) {
   } else if (R() < 0.5) plant(x, z, pick(SMALL));
 }
 for (let n = 0; n < 14000 * FILL; n++) { const x = MX0 + R() * MW * MG, z = MZ0 + R() * MH * MG; if (mget(x, z) === 1 && !nearRoad(x, z, 1.5)) plant(x, z, R() < 0.5 ? 'tuft' : 'tuft1'); }
+// street trees: a row along the grass verge of every street and the highway (palms near the coast feel, round trees inland)
+let nStreetTrees = 0;
+for (const [pts, half, gap] of [[hwyPts, HW / 2, 16], ...streetPts.map(p => [p, SW / 2, 13])]) {
+  const kind = R() < 0.55 ? 'palm' : 'round';
+  for (let i = 2; i < pts.length - 2; i += 1) {
+    if ((i * 7 + pts.length) % Math.round(gap / 2) !== 0) continue;
+    const a = pts[i - 1], b = pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+    for (const s of [-1, 1]) { const off = half + WALK + 1.6, x = pts[i].x - dz / l * off * s, z = pts[i].z + dx / l * off * s;
+      if (mget(x, z) !== 1 || nearRoad(x, z, half + WALK + 0.8 - half) || near(x, z, 3)) continue;
+      if (plant(x, z, kind === 'palm' ? pick(['palm0', 'palm1', 'palm2']) : pick(['round0', 'round1', 'round2']))) { treeAt.push([x, z]); nStreetTrees++; } }
+  }
+}
+// flower beds and bushes along the front of every house
+let nBeds = 0;
+for (const h of (typeof HOUSES !== 'undefined' ? HOUSES : [])) {
+  const c = Math.cos(h.yaw), s = Math.sin(h.yaw);
+  for (let u = -h.w / 2 + 0.8; u <= h.w / 2 - 0.8; u += 1.4) { const v = -h.d / 2 - 0.9, x = h.x + u * c + v * s, z = h.z - u * s + v * c; if (nearRoad(x, z, 2)) continue; vegTypes[R() < 0.6 ? 'flower' : pick(['bush', 'berry'])].list.push([x, z]); nBeds++; }
+}
+window.VEG_EXTRA = { streetTrees: nStreetTrees, beds: nBeds };
 {
   const q = new THREE.Object3D(); camera.updateMatrixWorld();
   const camQ = new Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(new THREE.Matrix4().lookAt(camOffDir(), new V3(), new V3(0, 1, 0))));
@@ -6061,7 +6083,7 @@ for (let n = 0; n < 14000 * FILL; n++) { const x = MX0 + R() * MW * MG, z = MZ0 
   for (const k in vegTypes) {
     const v = vegTypes[k]; if (!v.list.length) continue;
     const g = v.g.clone(); g.applyQuaternion(camQ);
-    const vm = new THREE.MeshBasicMaterial({ map: v.tex, alphaTest: 0.5 }); seeThrough(vm); vegMats.push(vm); const im = new THREE.InstancedMesh(g, vm, v.list.length);
+    const vm = new THREE.MeshBasicMaterial({ map: v.tex, alphaTest: 0.5 }); vm.userData.sway = k.startsWith('tuft') ? 0.05 : k.startsWith('palm') ? 0.03 : SMALL.includes(k) ? 0.035 : 0.018; seeThrough(vm); vegMats.push(vm); const im = new THREE.InstancedMesh(g, vm, v.list.length);
     if (!k.startsWith('tuft')) { im.castShadow = true; vm.shadowSide = THREE.DoubleSide; im.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: v.tex, alphaTest: 0.5 }); }
     v.list.forEach(([x, z], i) => {
       q.position.set(x, 0, z); q.updateMatrix(); im.setMatrixAt(i, q.matrix);
@@ -6821,12 +6843,18 @@ const unlitSigns = [];
     im.castShadow = pole.castShadow = true; im.frustumCulled = pole.frustumCulled = false; scene.add(im, pole); }
   // ---- street detail: zebra crosswalks on every junction arm, fire hydrants, bus shelters on the highway,
   // planters + benches + news racks along the Vice Beach downtown blocks
+  const CW = []; window.CROSSWALKS = CW;
+  const roadDist = (R1, x, z) => { let m = 1e9; for (let i = 0; i < R1.pts.length; i += 2) { const p = R1.pts[i], d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
   for (const J of junctions) for (const r of J.refs) {
     const R0 = ROADS[r.r], pts = R0.pts, i = Math.max(1, Math.min(pts.length - 2, r.i)), a = pts[i - 1], b = pts[i + 1];
     const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, tx = dx / l, tz = dz / l, yaw = Math.atan2(tx, tz);
     let oh = 0; for (const q of J.refs) if (q.r !== r.r) oh = Math.max(oh, ROADS[q.r].half);
     for (const dir of [-1, 1]) {
       const cx = J.x + tx * dir * (oh + 2.2), cz = J.z + tz * dir * (oh + 2.2); if (mget(cx, cz) !== 2) continue;
+      // one crosswalk per spot, and never on top of a different road
+      if (CW.some(([a, b]) => Math.hypot(a - cx, b - cz) < 7)) continue;
+      if (ROADS.some((R1, ri) => ri !== r.r && roadDist(R1, cx, cz) < R1.half + 0.8)) continue;
+      CW.push([cx, cz]);
       for (let k = -R0.half + 0.6; k <= R0.half - 0.6; k += 1.0) P.box(cx - tz * k, 0.02, cz + tx * k, 0.55, 0.025, 2.0, yaw, '#eeece4');
       nProps++;
     }
@@ -6999,6 +7027,20 @@ function updArea(dt) {
   const areaFree = (x, z, hw, hd, yaw, strict) => { for (let u = -hw; u <= hw + 0.01; u += 4) for (let v = -hd; v <= hd + 0.01; v += 4) { const [px, pz] = rot(x, z, yaw, u, v), mm = mget(px, pz); if (mm === 0 || mm === 2 || wet(px, pz) || nearRoad(px, pz, 2.5) || !(strict ? clearOf(px, pz, 1.2) : clearBig(px, pz, 1))) return false; } return true; };
   const clearBig = (x, z, r) => { const a = solidGrid.get(Math.floor(x / SG) * 100003 + Math.floor(z / SG)) || []; for (const o of a) { if (o.hx < 0.9 && o.hz < 0.9) continue; const dx = x - o.cx, dz = z - o.cz, lx = Math.abs(dx * o.c - dz * o.s), lz = Math.abs(dx * o.s + dz * o.c); if (lx < o.hx + r && lz < o.hz + r) return false; } return true; };
   const findArea = (cx, cz, rad, hw, hd, strict) => { for (let k = 0; k < 600; k++) { const a = R() * 6.283, d = R() * rad, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, yaw = (R() * 4 | 0) * Math.PI / 2 + 0.3; if (areaFree(x, z, hw, hd, yaw, strict)) return { x, z, yaw }; } return null; };
+
+  // 7. ROAD MARKINGS: dashed centre line on every side street, stop lines where a street meets another road
+  let nDash = 0, nStop = 0;
+  const nearJ = (x, z, r) => junctions.some(J => Math.hypot(J.x - x, J.z - z) < r);
+  for (let ri = 1; ri < ROADS.length; ri++) { const R0 = ROADS[ri], pts = R0.pts;
+    for (let i = 2; i < pts.length - 3; i += 6) { const a = pts[i], b = pts[i + 2], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, x = (a.x + b.x) / 2, z = (a.z + b.z) / 2;
+      if (nearJ(x, z, R0.half + 9) || onBridge(x, z)) continue; W2.box(x, 0.028, z, 0.14, 0.012, Math.min(2.4, l), Math.atan2(dx, dz), '#efece4'); nDash++; } }
+  for (const J of junctions) for (const r of J.refs) { if (r.r === 0) continue;
+    const R0 = ROADS[r.r], pts = R0.pts, i = Math.max(1, Math.min(pts.length - 2, r.i)), a = pts[i - 1], b = pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, tx = dx / l, tz = dz / l;
+    let oh = 0; for (const q of J.refs) if (q.r !== r.r) oh = Math.max(oh, ROADS[q.r].half);
+    for (const dir of [-1, 1]) { const d = oh + 4.6, cx = J.x + tx * dir * d, cz = J.z + tz * dir * d; if (mget(cx, cz) !== 2) continue;
+      // the lane coming in toward the junction (drive on the right)
+      const mx = -tx * dir, mz = -tz * dir, rx = -mz, rz = mx, sx = cx + rx * R0.half / 2, sz = cz + rz * R0.half / 2;
+      W2.box(sx, 0.03, sz, R0.half - 0.4, 0.012, 0.4, Math.atan2(rx, rz), '#efece4'); nStop++; } }
   // 6. MORE VARIETY: trailer parks, gas stations, basketball courts, beach gear
   let nTrail = 0, nGas = 0, nCourt = 0, nBeach = 0;
   const TR_COL = ['#f2f0ea', '#e9dcc0', '#bfe0e8', '#f6c6d8', '#d8e8c0'];
@@ -7044,7 +7086,7 @@ function updArea(dt) {
       const [tx, tz] = rot(x, z, yaw, 1.4, 0.4); W2.box(tx, 0.01, tz, 0.9, 0.03, 1.9, yaw + 0.3, pick(['#3a8fd0', '#f2c43a', '#ef5f8f', '#38b39a'])); }
     claim(x, z, 3, 3, yaw, 0); AT.beach = (AT.beach || []).concat([[x, z]]); nBeach++;
   }
-  window.WORLD2b = { trailers: nTrail, gas: nGas, courts: nCourt, beach: nBeach };
+  window.WORLD2b = { dashes: nDash, stops: nStop, trailers: nTrail, gas: nGas, courts: nCourt, beach: nBeach };
   const wm = W2.mesh(vcMat); wm.castShadow = wm.receiveShadow = true; scene.add(wm);
   window.WORLD2 = { towers: nTow, billboards: nBill, umbrellas: nUmb, roofBits: nRoof, docks: nDock, at: AT };
 }
@@ -8479,7 +8521,7 @@ function cheatBlowNearby() {
 }
 function cheatWantedSet(n) { pl.wanted = n; pl.pts = STAR_PTS[n] || 0; pl.lostSight = 0; cheatSay(n ? n + ' STAR' + (n > 1 ? 'S' : '') : 'WANTED CLEARED'); }
 function cheatAllWeapons() { pl.owned = WEAPONS.map(() => 1); WEAPONS.forEach((w, i) => { if (!w.melee) pl.ammo[i] = [0, 0, 0, 999, 999, 999, 999, 999][i] || 999; }); saveShop(); cheatSay('ALL WEAPONS'); }
-const CHANGELOG = [["v3.8", "Cheat menu covers everything: invisible to cops, no witness calls, end search, stop calls, explosive bullets, one-hit kills, +grenades, +rockets, indestructible car, teleports to gas stations, courts, trailer parks, beaches, water towers and docks. This change log."], ["v3.7", "8 new cars: wagon, coupe, convertible, lowrider, beach buggy, golf cart, box truck, monster truck. 4 new weapons: sniper, minigun, grenade, RPG. Gas stations, half-courts, trailer parks, beach umbrellas and lifeguard towers. GTA 6-style heat: cops need line of sight, red/blue search zone on the maps, witnesses phone the cops."], ["v3.6", "No more double-tap or pinch zoom. iOS app (IPA) version."], ["v3.5", "Full screen button, turn-sideways card on phones, game re-fits when rotating."], ["v3.4", "Water towers, highway billboards, patio umbrellas, chimneys and dishes, wooden docks with boats."], ["v3.3", "Car damage like the video: small dents, parts fly off (doors, hood, bumpers, mirrors, lights, hubcaps), engine bay under a lost hood. Fixed a physics slowdown from old debris."], ["v3.2", "GTA-style weapon wheel, cleaner guns in hand, new cheat menu, cop doors open, falling animation."], ["v3.1", "Get in/out of cars through the door, walk bob, rolling money counter."], ["v3.0", "More cops at high stars, car explosions hurt you."], ["v2.9", "Playtest fixes: console spam, help text overlap."], ["v2.8", "First cheat menu, characters matched closer to the video."], ["v2.7", "Hood no longer glitches, guns always held, redrawn gun models."], ["v2.6", "Vice Beach island, crosswalks, hydrants, bus shelters, planters."], ["v2.5", "Characters rebuilt from the video's sprites."]];
+const CHANGELOG = [["v3.9", "Living world: plants sway in the wind, ~800 street trees, ~2500 flower/bush beds, seagull flocks. Roads fixed: duplicate crosswalks removed, dashed centre lines + stop lines on side streets. Cleaner pro look: island names on map, tidy legend, controls panel (H), debug text hidden (F3)."], ["v3.8", "Cheat menu covers everything: invisible to cops, no witness calls, end search, stop calls, explosive bullets, one-hit kills, +grenades, +rockets, indestructible car, teleports to gas stations, courts, trailer parks, beaches, water towers and docks. This change log."], ["v3.7", "8 new cars: wagon, coupe, convertible, lowrider, beach buggy, golf cart, box truck, monster truck. 4 new weapons: sniper, minigun, grenade, RPG. Gas stations, half-courts, trailer parks, beach umbrellas and lifeguard towers. GTA 6-style heat: cops need line of sight, red/blue search zone on the maps, witnesses phone the cops."], ["v3.6", "No more double-tap or pinch zoom. iOS app (IPA) version."], ["v3.5", "Full screen button, turn-sideways card on phones, game re-fits when rotating."], ["v3.4", "Water towers, highway billboards, patio umbrellas, chimneys and dishes, wooden docks with boats."], ["v3.3", "Car damage like the video: small dents, parts fly off (doors, hood, bumpers, mirrors, lights, hubcaps), engine bay under a lost hood. Fixed a physics slowdown from old debris."], ["v3.2", "GTA-style weapon wheel, cleaner guns in hand, new cheat menu, cop doors open, falling animation."], ["v3.1", "Get in/out of cars through the door, walk bob, rolling money counter."], ["v3.0", "More cops at high stars, car explosions hurt you."], ["v2.9", "Playtest fixes: console spam, help text overlap."], ["v2.8", "First cheat menu, characters matched closer to the video."], ["v2.7", "Hood no longer glitches, guns always held, redrawn gun models."], ["v2.6", "Vice Beach island, crosswalks, hydrants, bus shelters, planters."], ["v2.5", "Characters rebuilt from the video's sprites."]];
 const CHEAT_TABS = {
   PLAYER: () => [
     { l: 'OUTFIT', v: () => (lookI + 1) + ' / ' + OUTFITS.length, adj: d => { lookI = (lookI + d + OUTFITS.length) % OUTFITS.length; wearLine(OUTFITS[lookI]); saveShop(); } },
@@ -8559,7 +8601,7 @@ cheatCss.textContent = `
 document.head.appendChild(cheatCss);
 const cheatBtn = document.createElement('div'); cheatBtn.id = 'cheatbtn'; cheatBtn.className = 'pix'; cheatBtn.textContent = '★ CHEATS'; document.body.appendChild(cheatBtn);
 const cheatEl = document.createElement('div'); cheatEl.id = 'cheat'; cheatEl.className = 'pix';
-cheatEl.innerHTML = '<div class="cbox"><div class="chead"><div><div class="ctitle">CHEATS</div><div class="csub">KEY LENTO TESTER MENU · v3.8</div></div><div class="cchips"></div><span class="cx">✕</span></div><div class="ctabs"></div><div class="clist"></div><div class="cfoot"><span class="ckeys"></span><span>game paused</span></div></div>';
+cheatEl.innerHTML = '<div class="cbox"><div class="chead"><div><div class="ctitle">CHEATS</div><div class="csub">KEY LENTO TESTER MENU · v3.9</div></div><div class="cchips"></div><span class="cx">✕</span></div><div class="ctabs"></div><div class="clist"></div><div class="cfoot"><span class="ckeys"></span><span>game paused</span></div></div>';
 document.body.appendChild(cheatEl);
 const cheatTabsEl = cheatEl.querySelector('.ctabs'), cheatList = cheatEl.querySelector('.clist'), cheatChips = cheatEl.querySelector('.cchips');
 cheatEl.querySelector('.ckeys').textContent = matchMedia('(pointer:coarse)').matches ? 'tap a row to use it · ◀ ▶ change values' : '↑↓ choose · ←→ change · Enter use · Tab / Q E switch page · Esc close';
@@ -8837,6 +8879,67 @@ function drawHeatZone(g, cx, cy, rad) {
   const blink = Math.floor(performance.now() / 300) % 2;
   g.save(); g.globalAlpha = HEAT.mode === 'chase' ? 0.22 : 0.3; g.fillStyle = blink ? '#e9473b' : '#3a6fd6'; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fill();
   g.globalAlpha = 0.9; g.lineWidth = 1.2; g.strokeStyle = blink ? '#ff8a7a' : '#8fb4ff'; g.stroke(); g.restore();
+}
+
+// ---------------------------------------------------------------- LIFE: seagull flocks over the island (the plants sway in the veg shader)
+const BIRD_TEX = [0, 1].map(f => { const cv = document.createElement('canvas'); cv.width = 9; cv.height = 5; const g = cv.getContext('2d');
+  const up = ['x.......x', '.x.....x.', '..xx.xx..', '....x....', '.........'], dn = ['.........', '.........', 'xxx.x.xxx', '...xxx...', '....x....'];
+  (f ? dn : up).forEach((r, y) => [...r].forEach((c, x) => { if (c === 'x') { g.fillStyle = y === 3 || (f && y === 2 && x === 4) ? '#c9c4d0' : '#ffffff'; g.fillRect(x, y, 1, 1); } }));
+  g.fillStyle = '#1a1422'; return (() => { const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; return t; })(); });
+const FLOCKS = [];
+function newFlock(f) {
+  const p = playerPos(), a = R() * 6.283, d = 50 + R() * 40;
+  f.x = p.x + Math.cos(a) * d; f.z = p.z + Math.sin(a) * d; const h = a + Math.PI + (R() - 0.5) * 1.2; f.vx = Math.cos(h) * (5 + R() * 3); f.vz = Math.sin(h) * (5 + R() * 3); f.y = 12 + R() * 6; f.t = R() * 10;
+}
+for (let k = 0; k < 4; k++) {
+  const f = { birds: [] }; const n = 3 + (R() * 4 | 0);
+  for (let i = 0; i < n; i++) { const m = new THREE.SpriteMaterial({ map: BIRD_TEX[0], depthWrite: false }); const s = new THREE.Sprite(m); s.scale.set(9 * UPX, 5 * UPX, 1); scene.add(s); f.birds.push({ s, ox: (R() - 0.5) * 5, oz: (R() - 0.5) * 5, oy: (R() - 0.5) * 1.5, ph: R() * 6 }); }
+  FLOCKS.push(f); f.need = true;
+}
+function updLife(dt) {
+  const p = playerPos(), night = typeof clockH !== 'undefined' && (clockH < 6 || clockH > 20.5);
+  for (const f of FLOCKS) {
+    if (f.need || Math.hypot(f.x - p.x, f.z - p.z) > 110) { newFlock(f); f.need = false; }
+    f.t += dt; f.x += f.vx * dt; f.z += f.vz * dt;
+    // lazy wandering turns
+    const turn = Math.sin(f.t * 0.4) * 0.25 * dt, c = Math.cos(turn), s = Math.sin(turn), vx = f.vx * c - f.vz * s; f.vz = f.vx * s + f.vz * c; f.vx = vx;
+    for (const b of f.birds) {
+      b.s.visible = !night;
+      const flap = Math.sin(f.t * 7 + b.ph) > 0; b.s.material.map = BIRD_TEX[flap ? 0 : 1];
+      b.s.position.set(f.x + b.ox + Math.sin(f.t + b.ph) * 0.6, f.y + b.oy + Math.sin(f.t * 1.3 + b.ph) * 0.3, f.z + b.oz);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- PROFESSIONAL POLISH: tidy HUD, controls panel, no debug text
+{
+  const st = document.createElement('style'); st.textContent = `
+#dbg{display:none} body.debug #dbg{display:block}
+#help{display:none!important}
+#ctrl{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:35;display:none;min-width:min(520px,92vw);background:#140e1ef2;border:3px solid #000;box-shadow:0 0 0 2px #ffd35c,6px 6px 0 2px #000;border-radius:6px;padding:14px 18px;color:#fff}
+body.showctrl #ctrl{display:block}
+#ctrl h3{margin:0 0 10px;font-size:15px;font-style:italic;letter-spacing:3px;color:#ffd35c}
+#ctrl .cg{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:6px 12px;font-size:10px;align-items:center}
+#ctrl kbd{display:inline-block;min-width:16px;text-align:center;padding:3px 6px;background:#2b1d40;border:2px solid #000;border-radius:4px;color:#ffd35c;font:inherit}
+#ctrl .cf{margin-top:12px;font-size:9px;opacity:.6;text-align:center}
+#ctlhint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));font-size:9px;letter-spacing:1px;opacity:.75;pointer-events:none;transition:opacity 1.2s}
+#ctlhint.gone{opacity:0}
+@media (hover:none){#ctlhint{display:none}}
+#bigmap .mleg{font-size:10px}
+`; document.head.appendChild(st);
+  const K = [['W A S D', 'move / drive'], ['E', 'get in / out'], ['CLICK · J', 'fire'], ['Q', 'weapon wheel'], ['1 – 8', 'pick weapon'], ['SPACE', 'handbrake'], ['C', 'next car'], ['R', 'flip car'], ['B', 'side job'], ['M · TAB', 'map'], ['`  ·  F2', 'cheats'], ['SHIFT+F', 'full screen'], ['H', 'this panel'], ['F3', 'debug info']];
+  const el = document.createElement('div'); el.id = 'ctrl'; el.className = 'pix';
+  el.innerHTML = '<h3>CONTROLS</h3><div class="cg">' + K.map(([k, v]) => '<span><kbd>' + k + '</kbd></span><span>' + v + '</span>').join('') + '</div><div class="cf">controller supported · press H or Esc to close</div>';
+  document.body.appendChild(el);
+  const hint = document.createElement('div'); hint.id = 'ctlhint'; hint.className = 'pix'; hint.textContent = 'PRESS H FOR CONTROLS'; document.body.appendChild(hint);
+  setTimeout(() => hint.classList.add('gone'), 7000);
+  if (window.TEST_BUILD) document.body.classList.add('debug');
+  addEventListener('keydown', e => {
+    if (e.repeat) return;
+    if (e.code === 'KeyH') { document.body.classList.toggle('showctrl'); hint.classList.add('gone'); }
+    else if (e.code === 'Escape' && document.body.classList.contains('showctrl')) document.body.classList.remove('showctrl');
+    else if (e.code === 'F3') { e.preventDefault(); document.body.classList.toggle('debug'); }
+  });
 }
 
 // ---------------------------------------------------------------- WEAPON ICONS + WHEEL (GTA-style radial)
@@ -9231,6 +9334,13 @@ function drawBigMap() {
   icon(HOSPITAL.x, HOSPITAL.z, '#f4f2ee', 2.5); icon(POLICE_HQ.x, POLICE_HQ.z, '#3a6fd6', 2.5); for (const sp of SPRAYS) icon(sp.x, sp.z, '#6ccf6c', 2.5);
   // player arrow
   const p = playerPos(), hd = driving ? driving.dirW(new V3(0, 0, 1), new V3()) : jason.fwd || { x: camFwd.x, z: camFwd.z }, a = Math.atan2(hd.x, -hd.z); g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(a); g.fillStyle = '#fff'; g.strokeStyle = '#1a1422'; g.beginPath(); g.moveTo(0, -6); g.lineTo(4, 4); g.lineTo(-4, 4); g.closePath(); g.fill(); g.stroke(); g.restore();
+  // island names + a frame, like a paper map
+  g.save(); g.textAlign = 'center'; g.font = 'bold 9px monospace';
+  for (const A of AREAS) { let x = 0, z = 0; for (const q of A.poly) { x += q.x; z += q.z; } x /= A.poly.length; z /= A.poly.length;
+    const tx = Math.max(ox + 46, Math.min(ox + base.width * s - 46, X(x))), ty = Z(z) - (A.name === 'VICE BEACH' ? 34 : A.name === 'KEY LENTO' ? 30 : 22);
+    g.fillStyle = '#1a1422'; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) g.fillText(A.name, tx + a, ty + b); g.fillStyle = '#ffffff'; g.fillText(A.name, tx, ty); }
+  g.strokeStyle = '#1a1422'; g.lineWidth = 2; g.strokeRect(ox - 1, oz - 1, base.width * s + 2, base.height * s + 2);
+  g.restore();
   mapEl.querySelector('.mleg').innerHTML = '<i style="background:#ffd23a"></i>mission <i style="background:#c86bff"></i>waypoint <i style="background:#e9473b"></i>ammo hut <i style="background:#e06aa8"></i>threadz <i style="background:#ef5f8f"></i>food <i style="background:#6ccf6c"></i>robbable store <i style="background:#3a6fd6"></i>boat <i style="background:#f4f2ee"></i>hospital <i style="background:#3a6fd6"></i>police <i style="background:#6ccf6c"></i>respray<br>' + PKGS.filter(p => p.got).length + '/' + PKGS.length + ' hidden packages found<br>' + (PAD.on ? 'A set waypoint · X clear · B close' : 'tap to set a waypoint · tap it again to clear');
 }
 function mapPick(cx, cy) {
@@ -9587,7 +9697,7 @@ function frame(now) {
   updDoorAnim(dt); const dm = doorMove();
   if (ride()) { } else if (!driving && !pl.dead && !pl.busted) { jason.update(dt, jason.state === 'down' || shopOpen ? null : dm || (DOOR ? new V3() : move), keys.ShiftLeft || touch.gas || pad.run > 0.5); if (move.lengthSq() > 0.01) jason.lastMove = move.clone(); }
   else if (!driving) jason.update(dt, null, false);
-  updPeds(dt); updCops(dt); updPlayer(dt); updShops(dt); updRobbery(dt); updArea(dt); updGPS(dt); updHeli(dt); updBoats(dt); updJobs(dt); updExtras(dt); updDayNight(dt); updCheats(dt); updProj(dt); updCalls(dt); updHeatHud(); updMission(dt); if (window.updTest) updTest(dt); if (atTest) updRedButton(dt);
+  updPeds(dt); updCops(dt); updPlayer(dt); updShops(dt); updRobbery(dt); updArea(dt); updGPS(dt); updHeli(dt); updBoats(dt); updJobs(dt); updExtras(dt); updDayNight(dt); updCheats(dt); updProj(dt); updCalls(dt); updHeatHud(); updLife(dt); updMission(dt); if (window.updTest) updTest(dt); if (atTest) updRedButton(dt);
   for (const n of npcs) n.update(dt, new V3(), false);
   for (const c of cars) if (!c.asleep || !c.synced) { syncCar(c, a); c.synced = c.asleep; }
   for (const p of props) { p.mesh.position.lerpVectors(p.prevPos, p.pos, a); p.mesh.quaternion.slerpQuaternions(p.prevQ, p.q, a); }
@@ -9596,6 +9706,7 @@ function frame(now) {
   if (driving && smokeT <= 0) { smokeT = 0.05; for (const w of driving.wheels) if (w.contact && w.slip > 0.85 && driving.speed > 4) puff(w.cp, 0.9); }
   updPuffs(dt); updDamage(dt); updFx(dt);
   updCamera(dt, false);
+  WIND.value = performance.now() / 1000;
   { const q = playerPos(), v = T.a.set(q.x, (q.y || 0) + (driving || ride() ? 0.8 : 1.0), q.z).project(camera); SEE.pos.value.set((v.x + 1) / 2 * lowW, (v.y + 1) / 2 * lowH); SEE.depth.value = v.z * 0.5 + 0.5; SEE.r.value = pl.dead ? 0 : driving || ride() ? 40 : 24; }
   renderer.setRenderTarget(rt); renderer.render(scene, camera);
   renderer.setRenderTarget(null); renderer.render(postScene, postCam);

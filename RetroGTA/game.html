@@ -4766,7 +4766,7 @@ const V3 = THREE.Vector3, Q = THREE.Quaternion, M3 = THREE.Matrix3;
 
 // ---------------------------------------------------------------- settings
 const UPX = 0.055;           // world metres per low-res pixel, measured from his in-game HUD shots: sedans ~92 px long, Jason ~25 px tall
-const SHORT_PX = 330;        // low-res pixels along the short screen side
+let SHORT_PX = 330;          // low-res pixels along the short screen side
 const CAM_EL = 0.65, CAM_AZ = -2.67;   // solved from his full frames: road ~17 deg, bumps ~-50 deg on screen
 const PHYS_HZ = 120, H = 1 / PHYS_HZ;
 
@@ -6128,7 +6128,7 @@ function pollPad() {
     if (pressed(3)) animToggle();
     if (pressed(12)) resetCar();
     if (pressed(10)) cycleCar();
-    if (pressed(9)) document.body.classList.toggle('showhelp');
+    if (pressed(9) && window.openPause) openPause();
     if (pressed(11) && window.openCheats) openCheats();
     if (pressed(15)) cycleWeapon(1);
     if (pressed(14)) cycleWeapon(-1);
@@ -8521,7 +8521,7 @@ function cheatBlowNearby() {
 }
 function cheatWantedSet(n) { pl.wanted = n; pl.pts = STAR_PTS[n] || 0; pl.lostSight = 0; cheatSay(n ? n + ' STAR' + (n > 1 ? 'S' : '') : 'WANTED CLEARED'); }
 function cheatAllWeapons() { pl.owned = WEAPONS.map(() => 1); WEAPONS.forEach((w, i) => { if (!w.melee) pl.ammo[i] = [0, 0, 0, 999, 999, 999, 999, 999][i] || 999; }); saveShop(); cheatSay('ALL WEAPONS'); }
-const CHANGELOG = [["v3.9", "Living world: plants sway in the wind, ~800 street trees, ~2500 flower/bush beds, seagull flocks. Roads fixed: duplicate crosswalks removed, dashed centre lines + stop lines on side streets. Cleaner pro look: island names on map, tidy legend, controls panel (H), debug text hidden (F3)."], ["v3.8", "Cheat menu covers everything: invisible to cops, no witness calls, end search, stop calls, explosive bullets, one-hit kills, +grenades, +rockets, indestructible car, teleports to gas stations, courts, trailer parks, beaches, water towers and docks. This change log."], ["v3.7", "8 new cars: wagon, coupe, convertible, lowrider, beach buggy, golf cart, box truck, monster truck. 4 new weapons: sniper, minigun, grenade, RPG. Gas stations, half-courts, trailer parks, beach umbrellas and lifeguard towers. GTA 6-style heat: cops need line of sight, red/blue search zone on the maps, witnesses phone the cops."], ["v3.6", "No more double-tap or pinch zoom. iOS app (IPA) version."], ["v3.5", "Full screen button, turn-sideways card on phones, game re-fits when rotating."], ["v3.4", "Water towers, highway billboards, patio umbrellas, chimneys and dishes, wooden docks with boats."], ["v3.3", "Car damage like the video: small dents, parts fly off (doors, hood, bumpers, mirrors, lights, hubcaps), engine bay under a lost hood. Fixed a physics slowdown from old debris."], ["v3.2", "GTA-style weapon wheel, cleaner guns in hand, new cheat menu, cop doors open, falling animation."], ["v3.1", "Get in/out of cars through the door, walk bob, rolling money counter."], ["v3.0", "More cops at high stars, car explosions hurt you."], ["v2.9", "Playtest fixes: console spam, help text overlap."], ["v2.8", "First cheat menu, characters matched closer to the video."], ["v2.7", "Hood no longer glitches, guns always held, redrawn gun models."], ["v2.6", "Vice Beach island, crosswalks, hydrants, bus shelters, planters."], ["v2.5", "Characters rebuilt from the video's sprites."]];
+const CHANGELOG = [["v4.0", "Pro pause menu (Esc / P / ❚❚ / controller Menu): Resume, Map, Stats, Settings, Controls, Cheats, About. Settings saved: resolution (Retro/Classic/Sharp), screen shake, minimap, clock, performance overlay, full screen. Stats saved: time played, distance on foot/driven, top speed, cars entered, most wanted, packages. Auto-pauses when you leave the app."], ["v3.9", "Living world: plants sway in the wind, ~800 street trees, ~2500 flower/bush beds, seagull flocks. Roads fixed: duplicate crosswalks removed, dashed centre lines + stop lines on side streets. Cleaner pro look: island names on map, tidy legend, controls panel (H), debug text hidden (F3)."], ["v3.8", "Cheat menu covers everything: invisible to cops, no witness calls, end search, stop calls, explosive bullets, one-hit kills, +grenades, +rockets, indestructible car, teleports to gas stations, courts, trailer parks, beaches, water towers and docks. This change log."], ["v3.7", "8 new cars: wagon, coupe, convertible, lowrider, beach buggy, golf cart, box truck, monster truck. 4 new weapons: sniper, minigun, grenade, RPG. Gas stations, half-courts, trailer parks, beach umbrellas and lifeguard towers. GTA 6-style heat: cops need line of sight, red/blue search zone on the maps, witnesses phone the cops."], ["v3.6", "No more double-tap or pinch zoom. iOS app (IPA) version."], ["v3.5", "Full screen button, turn-sideways card on phones, game re-fits when rotating."], ["v3.4", "Water towers, highway billboards, patio umbrellas, chimneys and dishes, wooden docks with boats."], ["v3.3", "Car damage like the video: small dents, parts fly off (doors, hood, bumpers, mirrors, lights, hubcaps), engine bay under a lost hood. Fixed a physics slowdown from old debris."], ["v3.2", "GTA-style weapon wheel, cleaner guns in hand, new cheat menu, cop doors open, falling animation."], ["v3.1", "Get in/out of cars through the door, walk bob, rolling money counter."], ["v3.0", "More cops at high stars, car explosions hurt you."], ["v2.9", "Playtest fixes: console spam, help text overlap."], ["v2.8", "First cheat menu, characters matched closer to the video."], ["v2.7", "Hood no longer glitches, guns always held, redrawn gun models."], ["v2.6", "Vice Beach island, crosswalks, hydrants, bus shelters, planters."], ["v2.5", "Characters rebuilt from the video's sprites."]];
 const CHEAT_TABS = {
   PLAYER: () => [
     { l: 'OUTFIT', v: () => (lookI + 1) + ' / ' + OUTFITS.length, adj: d => { lookI = (lookI + d + OUTFITS.length) % OUTFITS.length; wearLine(OUTFITS[lookI]); saveShop(); } },
@@ -8601,7 +8601,7 @@ cheatCss.textContent = `
 document.head.appendChild(cheatCss);
 const cheatBtn = document.createElement('div'); cheatBtn.id = 'cheatbtn'; cheatBtn.className = 'pix'; cheatBtn.textContent = '★ CHEATS'; document.body.appendChild(cheatBtn);
 const cheatEl = document.createElement('div'); cheatEl.id = 'cheat'; cheatEl.className = 'pix';
-cheatEl.innerHTML = '<div class="cbox"><div class="chead"><div><div class="ctitle">CHEATS</div><div class="csub">KEY LENTO TESTER MENU · v3.9</div></div><div class="cchips"></div><span class="cx">✕</span></div><div class="ctabs"></div><div class="clist"></div><div class="cfoot"><span class="ckeys"></span><span>game paused</span></div></div>';
+cheatEl.innerHTML = '<div class="cbox"><div class="chead"><div><div class="ctitle">CHEATS</div><div class="csub">KEY LENTO TESTER MENU · v4.0</div></div><div class="cchips"></div><span class="cx">✕</span></div><div class="ctabs"></div><div class="clist"></div><div class="cfoot"><span class="ckeys"></span><span>game paused</span></div></div>';
 document.body.appendChild(cheatEl);
 const cheatTabsEl = cheatEl.querySelector('.ctabs'), cheatList = cheatEl.querySelector('.clist'), cheatChips = cheatEl.querySelector('.cchips');
 cheatEl.querySelector('.ckeys').textContent = matchMedia('(pointer:coarse)').matches ? 'tap a row to use it · ◀ ▶ change values' : '↑↓ choose · ←→ change · Enter use · Tab / Q E switch page · Esc close';
@@ -8931,16 +8931,168 @@ body.showctrl #ctrl{display:block}
   const el = document.createElement('div'); el.id = 'ctrl'; el.className = 'pix';
   el.innerHTML = '<h3>CONTROLS</h3><div class="cg">' + K.map(([k, v]) => '<span><kbd>' + k + '</kbd></span><span>' + v + '</span>').join('') + '</div><div class="cf">controller supported · press H or Esc to close</div>';
   document.body.appendChild(el);
-  const hint = document.createElement('div'); hint.id = 'ctlhint'; hint.className = 'pix'; hint.textContent = 'PRESS H FOR CONTROLS'; document.body.appendChild(hint);
+  const hint = document.createElement('div'); hint.id = 'ctlhint'; hint.className = 'pix'; hint.textContent = 'ESC  PAUSE · H  CONTROLS'; document.body.appendChild(hint);
   setTimeout(() => hint.classList.add('gone'), 7000);
-  if (window.TEST_BUILD) document.body.classList.add('debug');
+  
   addEventListener('keydown', e => {
     if (e.repeat) return;
-    if (e.code === 'KeyH') { document.body.classList.toggle('showctrl'); hint.classList.add('gone'); }
-    else if (e.code === 'Escape' && document.body.classList.contains('showctrl')) document.body.classList.remove('showctrl');
-    else if (e.code === 'F3') { e.preventDefault(); document.body.classList.toggle('debug'); }
+    if (e.code === 'KeyH' || e.code === 'Escape') hint.classList.add('gone');
+    if (e.code === 'F3') { e.preventDefault(); document.body.classList.toggle('debug'); }
   });
 }
+
+// ---------------------------------------------------------------- PAUSE MENU: Esc / P / ❚❚ button / controller Start
+const PAUSE = { open: false, tab: 0, sel: 0, focus: 'tabs' };
+const SET = { fps: false, shake: true, mini: true, res: 1, clock: true };
+try { Object.assign(SET, JSON.parse(localStorage.getItem('rgta_settings') || '{}')); } catch (e) {}
+const STAT = { time: 0, walk: 0, drive: 0, top: 0, maxStars: 0, cars: 0, _p: null, _car: null };
+try { Object.assign(STAT, JSON.parse(localStorage.getItem('rgta_stats') || '{}'), { _p: null, _car: null }); } catch (e) {}
+const RES = [['RETRO', 270], ['CLASSIC', 330], ['SHARP', 420]];
+function saveSet() { try { localStorage.setItem('rgta_settings', JSON.stringify(SET)); } catch (e) {} }
+function saveStats() { try { const { _p, _car, ...s } = STAT; localStorage.setItem('rgta_stats', JSON.stringify(s)); } catch (e) {} }
+function applySet() {
+  document.body.classList.toggle('debug', SET.fps); document.body.classList.toggle('nomini', !SET.mini); document.body.classList.toggle('noclock', !SET.clock);
+  const px = RES[SET.res][1]; if (SHORT_PX !== px) { SHORT_PX = px; resize(); }
+}
+{
+  const st = document.createElement('style'); st.textContent = `
+#pausebtn{position:fixed;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));z-index:12;display:none;background:#1a1422e0;color:#fff;border:2px solid #000;box-shadow:inset 0 0 0 2px #8d80a6;border-radius:5px;padding:5px 9px;font-size:11px;cursor:pointer;user-select:none}
+@media (hover:none){#pausebtn{display:block;right:auto;left:calc(8px + env(safe-area-inset-left));top:calc(68px + env(safe-area-inset-top));bottom:auto}}
+body.nomini #mini{display:none} body.noclock #clock{display:none}
+#pause{position:fixed;inset:0;z-index:40;display:none;color:#fff;background:linear-gradient(90deg,#0c0814f5 0%,#0c0814e0 45%,#0c081499 100%);backdrop-filter:blur(2px)}
+#pause.on{display:block;animation:pin .16s ease-out}
+@keyframes pin{from{opacity:0}to{opacity:1}}
+#pause .pw{position:absolute;inset:calc(18px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left));display:flex;flex-direction:column}
+#pause .ph{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:3px solid #ffd35c;padding-bottom:8px}
+#pause .pt{font-size:clamp(22px,5.5vh,38px);font-style:italic;letter-spacing:6px;color:#fff;text-shadow:3px 3px 0 #000}
+#pause .pt small{display:block;font-size:10px;letter-spacing:2px;color:#ffd35c;font-style:normal;margin-top:2px;text-shadow:none}
+#pause .pinfo{text-align:right;font-size:11px;line-height:1.7;text-shadow:2px 2px 0 #000}
+#pause .pinfo b{color:#7ee08a;font-size:15px} #pause .pinfo .stars{color:#ffd35c;letter-spacing:2px} #pause .pinfo .stars i{color:#ffffff33;font-style:normal}
+#pause .pb{flex:1;display:flex;gap:18px;min-height:0;margin-top:12px}
+#pause .tabs{display:flex;flex-direction:column;gap:3px;width:clamp(150px,24vw,220px)}
+#pause .tab{padding:clamp(5px,1.4vh,9px) 12px;font-size:clamp(11px,2.6vh,14px);letter-spacing:2px;cursor:pointer;border-left:4px solid transparent;color:#cfc6dd;transition:background .1s}
+#pause .tab:hover{background:#ffffff12}
+#pause .tab.on{background:linear-gradient(90deg,#ffd35c,#ffd35c00 96%);color:#120c1a;border-left-color:#fff;text-shadow:none}
+#pause *{text-shadow:none}#pause .pt,#pause .pinfo{text-shadow:3px 3px 0 #000}
+body.paused>*:not(#pause):not(canvas):not(style):not(script){visibility:hidden!important}
+#pause .pane{flex:1;min-width:0;overflow:auto;background:#140e1ec8;border:2px solid #000;box-shadow:inset 0 0 0 2px #2b1d40;border-radius:4px;padding:12px 16px;font-size:11px}
+#pause .pane h4{margin:0 0 10px;font-size:12px;letter-spacing:3px;color:#ffd35c}
+#pause .row{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-bottom:1px solid #ffffff14;cursor:pointer}
+#pause .row.sel{background:#ffffff1a;box-shadow:inset 3px 0 0 #ffd35c}
+#pause .row .v{color:#ffd35c} #pause .row .v.off{color:#8d80a6}
+#pause .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#pause .sc{background:#2b1d4080;border:2px solid #000;border-radius:4px;padding:8px 10px}
+#pause .sc span{display:block;font-size:9px;color:#a89cbd;letter-spacing:1px} #pause .sc b{font-size:16px;color:#fff}
+#pause .cg{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 12px;align-items:center}
+#pause kbd{display:inline-block;min-width:16px;text-align:center;padding:3px 6px;background:#2b1d40;border:2px solid #000;border-radius:4px;color:#ffd35c;font:inherit;font-size:10px}
+#pause .pf{display:flex;justify-content:space-between;margin-top:8px;font-size:9px;color:#a89cbd;letter-spacing:1px}
+#pause .big{display:inline-block;margin-top:10px;padding:8px 16px;background:#ffd35c;color:#120c1a;border:2px solid #000;border-radius:4px;cursor:pointer;font-weight:bold;letter-spacing:2px}
+#pause p{line-height:1.6;margin:0 0 8px;color:#ddd5ea}
+`; document.head.appendChild(st);
+}
+const pauseEl = document.createElement('div'); pauseEl.id = 'pause'; pauseEl.className = 'pix'; document.body.appendChild(pauseEl);
+const pauseBtn = document.createElement('div'); pauseBtn.id = 'pausebtn'; pauseBtn.className = 'pix'; pauseBtn.textContent = '❚❚'; pauseBtn.title = 'Pause'; document.body.appendChild(pauseBtn);
+const TABS = ['RESUME', 'MAP', 'STATS', 'SETTINGS', 'CONTROLS', 'CHEATS', 'ABOUT'];
+const fmtT = s => { s = s | 0; const h = s / 3600 | 0, m = (s / 60 | 0) % 60; return (h ? h + 'h ' : '') + m + 'm ' + (s % 60) + 's'; };
+const fmtD = m => m >= 1000 ? (m / 1000).toFixed(1) + ' km' : (m | 0) + ' m';
+function areaName() { const p = playerPos(); for (const A of AREAS) if (pip(A.poly, p.x, p.z)) return A.name; return 'OPEN WATER'; }
+function setRows() {
+  return [
+    ['Resolution', RES[SET.res][0], () => { SET.res = (SET.res + 1) % RES.length; }],
+    ['Screen shake', SET.shake ? 'ON' : 'OFF', () => { SET.shake = !SET.shake; }],
+    ['Minimap', SET.mini ? 'ON' : 'OFF', () => { SET.mini = !SET.mini; }],
+    ['Clock', SET.clock ? 'ON' : 'OFF', () => { SET.clock = !SET.clock; }],
+    ['Performance overlay', SET.fps ? 'ON' : 'OFF', () => { SET.fps = !SET.fps; }],
+    ['Full screen', document.body.classList.contains('fs') ? 'ON' : 'OFF', () => { const b = document.getElementById('fsbtn'); if (b) b.click(); }],
+    ['Reset stats', '', () => { Object.assign(STAT, { time: 0, walk: 0, drive: 0, top: 0, maxStars: 0, cars: 0 }); saveStats(); }],
+  ];
+}
+function paneHTML() {
+  const t = TABS[PAUSE.tab];
+  if (t === 'RESUME') return '<h4>READY WHEN YOU ARE</h4><p>The world is frozen. Pick a section on the left, or carry on.</p><div class="big" data-act="resume">RESUME GAME</div>';
+  if (t === 'MAP') return '<h4>MAP</h4><p>Leonida Keys: Key Lento, Pelican Key and Vice Beach. Set waypoints and track missions on the full map.</p><div class="big" data-act="map">OPEN MAP</div>';
+  if (t === 'STATS') { const got = typeof PKGS !== 'undefined' ? PKGS.filter(p => p.got).length : 0;
+    const S = [['TIME PLAYED', fmtT(STAT.time)], ['CASH', '$' + pl.money.toLocaleString()], ['ON FOOT', fmtD(STAT.walk)], ['DRIVEN', fmtD(STAT.drive)], ['TOP SPEED', (STAT.top * 2.237 | 0) + ' mph'], ['CARS ENTERED', STAT.cars], ['MOST WANTED', STAT.maxStars + ' ★'], ['HIDDEN PACKAGES', got + ' / ' + (typeof PKG_N !== 'undefined' ? PKG_N : 30)], ['HEALTH', Math.max(0, pl.health | 0) + '%']];
+    return '<h4>STATISTICS</h4><div class="sg">' + S.map(([a, b]) => `<div class="sc"><span>${a}</span><b>${b}</b></div>`).join('') + '</div>'; }
+  if (t === 'SETTINGS') return '<h4>SETTINGS</h4>' + setRows().map((r, i) => `<div class="row${PAUSE.focus === 'pane' && PAUSE.sel === i ? ' sel' : ''}" data-row="${i}"><span>${r[0]}</span><span class="v${r[1] === 'OFF' ? ' off' : ''}">${r[1] ? '◂ ' + r[1] + ' ▸' : 'PRESS'}</span></div>`).join('');
+  if (t === 'CONTROLS') { const K = [['W A S D', 'move / drive'], ['E', 'get in / out'], ['CLICK · J', 'fire'], ['Q', 'weapon wheel'], ['1 – 8', 'pick weapon'], ['SPACE', 'handbrake'], ['C', 'next car'], ['R', 'flip car'], ['B', 'side job'], ['M · TAB', 'map'], ['` · F2', 'cheats'], ['ESC · P', 'pause']];
+    return '<h4>KEYBOARD</h4><div class="cg">' + K.map(([k, v]) => `<span><kbd>${k}</kbd></span><span>${v}</span>`).join('') + '</div><h4 style="margin-top:14px">CONTROLLER</h4><div class="cg">' + [['L-STICK', 'move'], ['RT', 'gas / fire'], ['LT', 'brake'], ['Y', 'enter / exit'], ['LB', 'weapon wheel'], ['R-STICK', 'aim'], ['VIEW', 'map'], ['MENU', 'pause']].map(([k, v]) => `<span><kbd>${k}</kbd></span><span>${v}</span>`).join('') + '</div><h4 style="margin-top:14px">TOUCH</h4><p>Left stick moves. FIRE, RUN, ENTER and WPN buttons on the right. Tap the minimap for the map, ❚❚ to pause.</p>'; }
+  if (t === 'CHEATS') return '<h4>TESTER MENU</h4><p>God mode, weapons, wanted level, cars, teleports and the full change log.</p><div class="big" data-act="cheats">OPEN CHEATS</div>';
+  const cl = typeof CHANGELOG !== 'undefined' ? CHANGELOG.slice(0, 3) : [];
+  return '<h4>KEY LENTO</h4><p>A retro pixel take on GTA 6, inspired by Grenzo\'s "I Remade GTA 6 as a Retro Game".</p>' + cl.map(c => `<p><b style="color:#ffd35c">${c[0]}</b> — ${c[1]}</p>`).join('');
+}
+function pauseDraw() {
+  const stars = Array.from({ length: 5 }, (_, i) => i < pl.wanted ? '★' : '<i>★</i>').join('');
+  const hh = typeof clockH !== 'undefined' ? String(clockH | 0).padStart(2, '0') + ':' + String((clockH % 1) * 60 | 0).padStart(2, '0') : '';
+  pauseEl.innerHTML = `<div class="pw"><div class="ph"><div class="pt">PAUSED<small>${areaName()} · ${hh}</small></div><div class="pinfo"><b>$${pl.money.toLocaleString()}</b><br><span class="stars">${stars}</span></div></div>
+<div class="pb"><div class="tabs">${TABS.map((t, i) => `<div class="tab${i === PAUSE.tab ? ' on' : ''}" data-tab="${i}">${t}</div>`).join('')}</div><div class="pane">${paneHTML()}</div></div>
+<div class="pf"><span>KEY LENTO · v4.0</span><span>↑↓ select · ENTER / A confirm · ESC / B back</span></div></div>`;
+}
+function openPause(tab) {
+  if (PAUSE.open || (typeof CHEAT !== 'undefined' && CHEAT.open) || (typeof mapOpen !== 'undefined' && mapOpen) || (typeof shopOpen !== 'undefined' && shopOpen) || pl.dead > 0 || pl.busted > 0) return;
+  PAUSE.open = true; PAUSE.tab = tab || 0; PAUSE.sel = 0; PAUSE.focus = 'tabs'; window.FREEZE_GAME = 1; for (const k in keys) keys[k] = false;
+  pauseDraw(); pauseEl.classList.add('on'); document.body.classList.add('paused'); saveStats(); padPrev = null; requestAnimationFrame(pausePad);
+}
+function closePause() { if (!PAUSE.open) return; PAUSE.open = false; pauseEl.classList.remove('on'); document.body.classList.remove('paused'); window.FREEZE_GAME = 0; for (const k in keys) keys[k] = false; }
+function pauseAct(a) {
+  if (a === 'resume') closePause();
+  else if (a === 'map') { closePause(); if (window.openMap) openMap(); }
+  else if (a === 'cheats') { closePause(); if (window.openCheats) openCheats(); }
+}
+function pauseEnter() {
+  const t = TABS[PAUSE.tab];
+  if (PAUSE.focus === 'tabs') { if (t === 'RESUME') return closePause(); if (t === 'MAP') return pauseAct('map'); if (t === 'CHEATS') return pauseAct('cheats'); if (t === 'SETTINGS') { PAUSE.focus = 'pane'; PAUSE.sel = 0; } }
+  else if (t === 'SETTINGS') { setRows()[PAUSE.sel][2](); applySet(); saveSet(); }
+  pauseDraw();
+}
+function pauseMove(d) {
+  if (PAUSE.focus === 'tabs') PAUSE.tab = (PAUSE.tab + d + TABS.length) % TABS.length;
+  else PAUSE.sel = (PAUSE.sel + d + setRows().length) % setRows().length;
+  pauseDraw();
+}
+function pauseBack() { if (PAUSE.focus === 'pane') { PAUSE.focus = 'tabs'; pauseDraw(); } else closePause(); }
+pauseEl.addEventListener('pointerup', e => {
+  const tb = e.target.closest('[data-tab]'), rw = e.target.closest('[data-row]'), ac = e.target.closest('[data-act]');
+  if (tb) { const i = +tb.dataset.tab; PAUSE.focus = 'tabs'; if (i === PAUSE.tab || TABS[i] === 'RESUME') { PAUSE.tab = i; pauseEnter(); } else { PAUSE.tab = i; pauseDraw(); } }
+  else if (rw) { PAUSE.focus = 'pane'; PAUSE.sel = +rw.dataset.row; pauseEnter(); }
+  else if (ac) pauseAct(ac.dataset.act);
+});
+['pointerdown', 'touchstart'].forEach(ev => pauseEl.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+pauseBtn.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); PAUSE.open ? closePause() : openPause(); });
+addEventListener('keydown', e => {
+  if (e.repeat && !PAUSE.open) return;
+  if (!PAUSE.open) { if ((e.code === 'Escape' || e.code === 'KeyP') && !(typeof CHEAT !== 'undefined' && CHEAT.open) && !(typeof mapOpen !== 'undefined' && mapOpen)) { e.preventDefault(); openPause(); } else if (e.code === 'KeyH' && !e.repeat) { openPause(TABS.indexOf('CONTROLS')); } return; }
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.code === 'ArrowUp' || e.code === 'KeyW') pauseMove(-1);
+  else if (e.code === 'ArrowDown' || e.code === 'KeyS') pauseMove(1);
+  else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'KeyD') pauseEnter();
+  else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { if (PAUSE.focus === 'pane') pauseBack(); }
+  else if (e.code === 'Escape' || e.code === 'KeyP' || e.code === 'Backspace') pauseBack();
+}, true);
+// controller while paused (the game's own pad loop sleeps while frozen)
+let padPrev = null, padRep = 0;
+function pausePad() {
+  if (!PAUSE.open) return; requestAnimationFrame(pausePad);
+  const g = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(x => x); if (!g) return;
+  const b = g.buttons.map(x => x.pressed), ay = g.axes[1] || 0;
+  if (padPrev) { const P = i => b[i] && !padPrev[i];
+    if (P(9) || P(1)) pauseBack(); else if (P(0)) pauseEnter(); else if (P(12)) pauseMove(-1); else if (P(13)) pauseMove(1);
+    if (Math.abs(ay) > 0.6) { if (padRep <= 0) { pauseMove(ay > 0 ? 1 : -1); padRep = 14; } else padRep--; } else padRep = 0; }
+  padPrev = b;
+}
+// auto-pause when the app is backgrounded
+document.addEventListener('visibilitychange', () => { if (document.hidden) openPause(); else saveStats(); });
+// stats + settings hooks, called from the game loop
+let statSave = 0;
+function updPause(dt) {
+  STAT.time += dt; if (!SET.shake) shake = 0;
+  const p = playerPos(); if (STAT._p) { const d = Math.hypot(p.x - STAT._p.x, p.z - STAT._p.z); if (d < 20) { if (driving || ride()) STAT.drive += d; else STAT.walk += d; } } STAT._p = { x: p.x, z: p.z };
+  if (driving) { const v = driving.v ? Math.hypot(driving.v.x, driving.v.z) : 0; if (v < 120) STAT.top = Math.max(STAT.top, v); if (STAT._car !== driving) STAT.cars++; }
+  STAT._car = driving; STAT.maxStars = Math.max(STAT.maxStars, Math.min(5, pl.wanted));
+  if ((statSave += dt) > 15) { statSave = 0; saveStats(); }
+}
+applySet();
+window.openPause = openPause; window.closePause = closePause; window.PAUSE = PAUSE; window.SET = SET; window.STAT = STAT; Object.defineProperty(window, "SHORTPX", { get: () => SHORT_PX });
 
 // ---------------------------------------------------------------- WEAPON ICONS + WHEEL (GTA-style radial)
 // Icons come from the same pixel pictures Jason holds in his hand (GUN_ART), so menu and world match.
@@ -9697,7 +9849,7 @@ function frame(now) {
   updDoorAnim(dt); const dm = doorMove();
   if (ride()) { } else if (!driving && !pl.dead && !pl.busted) { jason.update(dt, jason.state === 'down' || shopOpen ? null : dm || (DOOR ? new V3() : move), keys.ShiftLeft || touch.gas || pad.run > 0.5); if (move.lengthSq() > 0.01) jason.lastMove = move.clone(); }
   else if (!driving) jason.update(dt, null, false);
-  updPeds(dt); updCops(dt); updPlayer(dt); updShops(dt); updRobbery(dt); updArea(dt); updGPS(dt); updHeli(dt); updBoats(dt); updJobs(dt); updExtras(dt); updDayNight(dt); updCheats(dt); updProj(dt); updCalls(dt); updHeatHud(); updLife(dt); updMission(dt); if (window.updTest) updTest(dt); if (atTest) updRedButton(dt);
+  updPeds(dt); updCops(dt); updPlayer(dt); updShops(dt); updRobbery(dt); updArea(dt); updGPS(dt); updHeli(dt); updBoats(dt); updJobs(dt); updExtras(dt); updDayNight(dt); updCheats(dt); updProj(dt); updCalls(dt); updHeatHud(); updLife(dt); updPause(dt); updMission(dt); if (window.updTest) updTest(dt); if (atTest) updRedButton(dt);
   for (const n of npcs) n.update(dt, new V3(), false);
   for (const c of cars) if (!c.asleep || !c.synced) { syncCar(c, a); c.synced = c.asleep; }
   for (const p of props) { p.mesh.position.lerpVectors(p.prevPos, p.pos, a); p.mesh.quaternion.slerpQuaternions(p.prevQ, p.q, a); }

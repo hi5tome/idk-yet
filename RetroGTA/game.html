@@ -7546,6 +7546,7 @@ const WEAPONS = [
 ];
 const STAR_PTS = [0, 12, 45, 100, 180, 300, 460];
 function crime(points, x, z) {
+  if (CHEAT.ghost || CHEAT.never) return;
   // only counts if someone saw it
   // a cop who can see it reacts right away; otherwise a civilian has to phone it in (and can be stopped)
   const copSaw = cops.some(cp => !cp.dead && copSees(cp.inCar ? cp.car.pos : cp.pos, { x, z }, 50));
@@ -7651,6 +7652,8 @@ function shoot(from, dir, w, byPlayer, shooter) {
     for (let u = 0.5; u < ht; u += 0.5) { const x = from.x + dx * u, z = from.z + dz * u; if (solidsAt(x, z).some(o => solidPen(o, x, 1.0, z, 0, null) > 0)) { ht = u; hit = null; carHit = null; break; } }
     if (byPlayer) { const th = heliHitTest(from, dx, dz, w.range); if (th >= 0 && (th < ht || (!hit && !carHit))) { damageHeli(w.dmg); tracer(new V3(from.x + dx * 0.6, 1.05, from.z + dz * 0.6), HELI.pos.clone()); continue; } }
     const end = new V3(from.x + dx * ht, 1.0, from.z + dz * ht);
+    if (byPlayer && CHEAT.boomAmmo && (hit || carHit || ht < w.range - 0.5) && (shoot.boomT || 0) < performance.now()) { shoot.boomT = performance.now() + 180; blastAt(end, 0.55, true); }
+    if (byPlayer && CHEAT.oneHit && hit && hit !== jason) hit.health = 0;
     tracer(new V3(from.x + dx * 0.6, 1.05, from.z + dz * 0.6), end);
     if (hit) {
       if (hit === jason) { pl.health -= w.dmg * 0.6; }
@@ -7714,16 +7717,16 @@ function updCops(dt) {
       if (c.speed < 1 && dist < 16 && pl.wanted > 0) { cop.inCar = false; cop.setVisible(true); if (window.doorPop) doorPop(c); const l = c.dirW(T.b.set(1, 0, 0), T.b); cop.pos.set(c.pos.x + l.x * 1.6, 0, c.pos.z + l.z * 1.6); c.hb = 1; c.thr = 0; }
       if (c.dead) { cop.inCar = false; cop.dead = true; cop.setVisible(true); cop.knock(0, 2, 0, 999); }
       if (pl.wanted === 0 && dist > 120) { cop.remove(); scene.remove(c.mesh); c.asleep = true; c.pos.set(0, -50, 0); }
-      if (copSees(c.pos, pp, 42)) seen = true;
+      if (!CHEAT.ghost && copSees(c.pos, pp, 42)) seen = true;
       continue;
     }
     if (cop.dead || cop.state === 'down' || cop.air) { cop.update(dt, null, false); continue; }
-    if (copSees(cop.pos, pp, 32)) seen = true;
+    if (!CHEAT.ghost && copSees(cop.pos, pp, 32)) seen = true;
     // on foot
     const tg2 = copTarget(cop, pp), dx = tg2.x - cop.pos.x, dz = tg2.z - cop.pos.z, l = Math.hypot(dx, dz) || 1;
     cop.aim = null;
     if (pl.wanted === 0) { cop.update(dt, new V3(), false); continue; }
-    if (pl.wanted >= 2 && d < 22 && HEAT.mode === 'chase' && copSees(cop.pos, pp, 24)) {
+    if (pl.wanted >= 2 && d < 22 && HEAT.mode === 'chase' && !CHEAT.ghost && copSees(cop.pos, pp, 24)) {
       // less grace with more stars: shoot
       cop.aim = new V3(dx / l, 0, dz / l); cop.fireT -= dt;
       cop.wpn = pl.wanted >= 4 ? 5 : 3;
@@ -8441,10 +8444,10 @@ window.HOSPITAL = HOSPITAL; window.STUNT = STUNT;
 // ---------------------------------------------------------------- CHEAT MENU
 // Open with the CHEATS button (top left), the ` key or F2. The world holds still while it is open.
 // Tabs: PLAYER · WEAPONS · WANTED · CARS · WORLD. Toggles light up green. Nothing here is saved.
-const CHEAT = { god: false, ammo: false, never: false, fastRun: false, boost: false, stopTime: false, calm: false, open: false, tab: 'PLAYER' };
+const CHEAT = { ghost: false, noCalls: false, boomAmmo: false, tankCar: false, oneHit: false, god: false, ammo: false, never: false, fastRun: false, boost: false, stopTime: false, calm: false, open: false, tab: 'PLAYER' };
 window.CHEAT = CHEAT;
 const CAR_NAMES = { pickup: "JASON'S UTE", compact: 'COMPACT', sedan: 'OLD SEDAN', work: 'WORK TRUCK', van: 'VAN', offroad: 'OFF-ROADER', tow: 'TOW TRUCK', firetruck: 'FIRE TRUCK', bus: 'BUS', limo: 'LIMO', muscle: 'CLASSIC MUSCLE', hyper: 'HYPERCAR', taxi: 'TAXI', police: 'POLICE', ambulance: 'AMBULANCE', garbage: 'GARBAGE TRUCK', wagon: 'STATION WAGON', coupe: 'SPORT COUPE', convertible: 'CONVERTIBLE', lowrider: 'LOWRIDER', buggy: 'BEACH BUGGY', golfcart: 'GOLF CART', boxtruck: 'BOX TRUCK', monster: 'MONSTER TRUCK' };
-let lookI = 0;
+let lookI = 0; const cheatGoI = {};
 function cheatSay(t) { banner(t); }
 function cheatHere() { return driving ? driving.pos : jason.pos; }
 function cheatSpawnCar(t) {
@@ -8476,6 +8479,7 @@ function cheatBlowNearby() {
 }
 function cheatWantedSet(n) { pl.wanted = n; pl.pts = STAR_PTS[n] || 0; pl.lostSight = 0; cheatSay(n ? n + ' STAR' + (n > 1 ? 'S' : '') : 'WANTED CLEARED'); }
 function cheatAllWeapons() { pl.owned = WEAPONS.map(() => 1); WEAPONS.forEach((w, i) => { if (!w.melee) pl.ammo[i] = [0, 0, 0, 999, 999, 999, 999, 999][i] || 999; }); saveShop(); cheatSay('ALL WEAPONS'); }
+const CHANGELOG = [["v3.8", "Cheat menu covers everything: invisible to cops, no witness calls, end search, stop calls, explosive bullets, one-hit kills, +grenades, +rockets, indestructible car, teleports to gas stations, courts, trailer parks, beaches, water towers and docks. This change log."], ["v3.7", "8 new cars: wagon, coupe, convertible, lowrider, beach buggy, golf cart, box truck, monster truck. 4 new weapons: sniper, minigun, grenade, RPG. Gas stations, half-courts, trailer parks, beach umbrellas and lifeguard towers. GTA 6-style heat: cops need line of sight, red/blue search zone on the maps, witnesses phone the cops."], ["v3.6", "No more double-tap or pinch zoom. iOS app (IPA) version."], ["v3.5", "Full screen button, turn-sideways card on phones, game re-fits when rotating."], ["v3.4", "Water towers, highway billboards, patio umbrellas, chimneys and dishes, wooden docks with boats."], ["v3.3", "Car damage like the video: small dents, parts fly off (doors, hood, bumpers, mirrors, lights, hubcaps), engine bay under a lost hood. Fixed a physics slowdown from old debris."], ["v3.2", "GTA-style weapon wheel, cleaner guns in hand, new cheat menu, cop doors open, falling animation."], ["v3.1", "Get in/out of cars through the door, walk bob, rolling money counter."], ["v3.0", "More cops at high stars, car explosions hurt you."], ["v2.9", "Playtest fixes: console spam, help text overlap."], ["v2.8", "First cheat menu, characters matched closer to the video."], ["v2.7", "Hood no longer glitches, guns always held, redrawn gun models."], ["v2.6", "Vice Beach island, crosswalks, hydrants, bus shelters, planters."], ["v2.5", "Characters rebuilt from the video's sprites."]];
 const CHEAT_TABS = {
   PLAYER: () => [
     { l: 'OUTFIT', v: () => (lookI + 1) + ' / ' + OUTFITS.length, adj: d => { lookI = (lookI + d + OUTFITS.length) % OUTFITS.length; wearLine(OUTFITS[lookI]); saveShop(); } },
@@ -8483,24 +8487,27 @@ const CHEAT_TABS = {
     { l: '+$10,000', f: () => { pl.money += 10000; saveShop(); cheatSay('+$10,000'); } },
     { l: '+$1,000,000', f: () => { pl.money += 1000000; saveShop(); cheatSay('+$1,000,000'); } },
     { l: 'FULL HEALTH', f: () => { pl.health = 100; if (pl.dead <= 0) jason.state = jason.state === 'down' ? 'walk' : jason.state; cheatSay('HEALTH FULL'); } },
-    { l: 'GOD MODE', t: 'god' }, { l: 'FAST RUN', t: 'fastRun' },
+    { l: 'GOD MODE', t: 'god' }, { l: 'INVISIBLE TO COPS', t: 'ghost' }, { l: 'FAST RUN', t: 'fastRun' },
     { l: 'COP LOOK', f: () => { wearLine(COP_OUTFIT); saveShop(); cheatSay('COP LOOK'); } },
     { l: 'JASON LOOK', f: () => { lookI = 0; wearLine(OUTFITS[0]); saveShop(); cheatSay('JASON'); } },
   ],
   WEAPONS: () => [
-    { l: 'ALL WEAPONS + AMMO', f: cheatAllWeapons }, { l: 'INFINITE AMMO', t: 'ammo' },
+    { l: 'ALL WEAPONS + AMMO', f: cheatAllWeapons }, { l: 'INFINITE AMMO', t: 'ammo' }, { l: 'EXPLOSIVE BULLETS', t: 'boomAmmo' }, { l: 'ONE-HIT KILLS', t: 'oneHit' },
+    { l: '+10 GRENADES', f: () => { const i = WEAPONS.findIndex(w => w.name === 'GRENADE'); pl.owned[i] = 1; pl.ammo[i] += 10; pl.weapon = i; saveShop(); cheatSay('+10 GRENADES'); } }, { l: '+5 ROCKETS', f: () => { const i = WEAPONS.findIndex(w => w.name === 'RPG'); pl.owned[i] = 1; pl.ammo[i] += 5; pl.weapon = i; saveShop(); cheatSay('+5 ROCKETS'); } },
     ...WEAPONS.slice(1).map((w, k) => ({ l: w.name, f: () => { const i = k + 1; pl.owned[i] = 1; if (!w.melee) pl.ammo[i] = Math.max(pl.ammo[i] === Infinity ? 0 : pl.ammo[i], 300); pl.weapon = i; saveShop(); cheatSay(w.name); } })),
   ],
   WANTED: () => [
     { l: 'WANTED LEVEL', v: () => '★'.repeat(pl.wanted) + '☆'.repeat(6 - pl.wanted), adj: d => cheatWantedSet(Math.max(0, Math.min(6, pl.wanted + d))) },
-    { l: 'CLEAR WANTED', f: () => cheatWantedSet(0) }, { l: 'MAX WANTED (6 STARS)', f: () => cheatWantedSet(6) }, { l: 'NEVER WANTED', t: 'never' },
+    { l: 'CLEAR WANTED', f: () => cheatWantedSet(0) }, { l: 'MAX WANTED (6 STARS)', f: () => cheatWantedSet(6) }, { l: 'NEVER WANTED', t: 'never' }, { l: 'NO WITNESS CALLS', t: 'noCalls' },
+    { l: 'END THE SEARCH NOW', f: () => { if (pl.wanted >= 6) return cheatSay('6 STARS: THEY NEVER STOP'); cheatWantedSet(0); HEAT.mode = 'none'; } }, { l: 'STOP ALL PHONE CALLS', f: () => { let n = 0; for (const p of peds) if (p.call) { endCall(p); n++; } cheatSay(n + ' CALLS STOPPED'); } },
     { l: 'CALM TOWN', t: 'calm' },
   ],
   CARS: () => [
-    { l: 'FIX MY CAR', f: cheatFixCar }, { l: 'FLIP CAR', f: () => { if (!driving) return cheatSay('GET IN A CAR FIRST'); resetCar(); } }, { l: 'SUPER BOOST', t: 'boost' },
+    { l: 'FIX MY CAR', f: cheatFixCar }, { l: 'FLIP CAR', f: () => { if (!driving) return cheatSay('GET IN A CAR FIRST'); resetCar(); } }, { l: 'SUPER BOOST', t: 'boost' }, { l: 'INDESTRUCTIBLE CAR', t: 'tankCar' },
     { l: 'BLOW UP NEARBY', f: cheatBlowNearby },
     ...LINEUP.map(t => ({ l: CAR_NAMES[t] || t.toUpperCase(), f: () => cheatSpawnCar(t) })),
   ],
+  CHANGES: () => CHANGELOG.map(([v, t]) => ({ l: v, info: t })),
   WORLD: () => [
     { l: 'TIME OF DAY', v: () => String(Math.floor(clockH)).padStart(2, '0') + ':' + String(Math.floor(clockH % 1 * 60)).padStart(2, '0'), adj: d => { clockH = (Math.floor(clockH) + d + 24) % 24; CHEAT.stopAt = undefined; } },
     { l: 'SUNSET', f: () => { clockH = 18.4; CHEAT.stopAt = undefined; cheatSay('SUNSET'); } }, { l: 'MIDNIGHT', f: () => { clockH = 0; CHEAT.stopAt = undefined; cheatSay('MIDNIGHT'); } },
@@ -8510,13 +8517,14 @@ const CHEAT_TABS = {
     { l: 'GO: KEY LENTO', f: () => { cheatTeleport(SPAWN.x, SPAWN.z, 'KEY LENTO'); } },
     { l: 'GO: HOSPITAL', f: () => cheatTeleport(HOSPITAL.x, HOSPITAL.z, HOSPITAL.name) },
     { l: 'GO: POLICE STATION', f: () => cheatTeleport(POLICE_HQ.x, POLICE_HQ.z, 'POLICE STATION') },
+    ...[['GAS STATION', 'gas'], ['BASKETBALL COURT', 'court'], ['TRAILER PARK', 'trail'], ['BEACH', 'beach'], ['WATER TOWER', 'tower'], ['DOCKS', 'dock']].map(([n, k]) => ({ l: 'GO: ' + n, f: () => { const L = window.WORLD2 && WORLD2.at[k]; if (!L || !L.length) return cheatSay('NONE ON THIS MAP'); const q = L[(cheatGoI[k] = ((cheatGoI[k] || 0) + 1) % L.length)]; cheatTeleport(q[0] + 3, q[1] + 3, n + ' ' + (cheatGoI[k] + 1) + '/' + L.length); } })),
     { l: 'GO: WAYPOINT', f: () => { const w = GPS.way; if (w) cheatTeleport(w.x, w.z, 'WAYPOINT'); else cheatSay('NO WAYPOINT SET (OPEN MAP)'); } },
     { l: 'GET ALL PACKAGES', f: () => { let n = 0; for (const p of PKGS) if (!p.got) { p.got = true; scene.remove(p.s); n++; } pl.money += n * 100; if (typeof savePkgs === 'function') savePkgs(); saveShop(); cheatSay(n ? n + ' PACKAGES  +$' + n * 100 : 'ALL PACKAGES TAKEN'); } },
   ],
 };
 // ---- the panel: GTA pause-menu style list. Touch, mouse, keyboard and controller all work.
-const TAB_ICON = { PLAYER: '♥', WEAPONS: '✦', WANTED: '★', CARS: '▣', WORLD: '◐' };
-const TOG_NAME = { god: 'GOD', ammo: '∞ AMMO', never: 'NO COPS', fastRun: 'FAST RUN', boost: 'BOOST', stopTime: 'TIME STOP', calm: 'CALM' };
+const TAB_ICON = { PLAYER: '♥', WEAPONS: '✦', WANTED: '★', CARS: '▣', CHANGES: '≡', WORLD: '◐' };
+const TOG_NAME = { ghost: 'GHOST', noCalls: 'NO CALLS', boomAmmo: 'BOOM AMMO', tankCar: 'TANK CAR', oneHit: '1-HIT', god: 'GOD', ammo: '∞ AMMO', never: 'NO COPS', fastRun: 'FAST RUN', boost: 'BOOST', stopTime: 'TIME STOP', calm: 'CALM' };
 let cheatRow = 0, cheatRows = [];
 const cheatCss = document.createElement('style');
 cheatCss.textContent = `
@@ -8544,20 +8552,21 @@ cheatCss.textContent = `
 #cheat .sw::after{content:'';position:absolute;top:1px;left:1px;width:8px;height:8px;border-radius:50%;background:#8d80a6;transition:left .1s}
 #cheat .sw.on{background:#2f8f4a}#cheat .sw.on::after{left:17px;background:#fff}
 #cheat .cgo{opacity:.55}
+#cheat .cr.cinfo{display:block;padding:8px 12px;cursor:default;line-height:1.5}#cheat .cr.cinfo b{color:#ffd35c;margin-right:8px}#cheat .cr.cinfo small{display:block;font-size:10px;opacity:.85;letter-spacing:0;white-space:normal}#cheat .cr.cinfo.sel{background:#2b1d40;box-shadow:inset 0 0 0 2px #ef5f8f}
 #cheat .cfoot{grid-column:1/3;display:flex;justify-content:space-between;gap:10px;padding:7px 12px;font-size:9px;opacity:.7;border-top:3px solid #000;background:#0e0a16}
 @media (max-height:500px){#cheat .cr{min-height:30px}#cheat .ctab{padding:8px 10px}#cheat .chead{padding:6px 12px}#cheat .ctitle{font-size:16px}}
 `;
 document.head.appendChild(cheatCss);
 const cheatBtn = document.createElement('div'); cheatBtn.id = 'cheatbtn'; cheatBtn.className = 'pix'; cheatBtn.textContent = '★ CHEATS'; document.body.appendChild(cheatBtn);
 const cheatEl = document.createElement('div'); cheatEl.id = 'cheat'; cheatEl.className = 'pix';
-cheatEl.innerHTML = '<div class="cbox"><div class="chead"><div><div class="ctitle">CHEATS</div><div class="csub">KEY LENTO TESTER MENU</div></div><div class="cchips"></div><span class="cx">✕</span></div><div class="ctabs"></div><div class="clist"></div><div class="cfoot"><span class="ckeys"></span><span>game paused</span></div></div>';
+cheatEl.innerHTML = '<div class="cbox"><div class="chead"><div><div class="ctitle">CHEATS</div><div class="csub">KEY LENTO TESTER MENU · v3.8</div></div><div class="cchips"></div><span class="cx">✕</span></div><div class="ctabs"></div><div class="clist"></div><div class="cfoot"><span class="ckeys"></span><span>game paused</span></div></div>';
 document.body.appendChild(cheatEl);
 const cheatTabsEl = cheatEl.querySelector('.ctabs'), cheatList = cheatEl.querySelector('.clist'), cheatChips = cheatEl.querySelector('.cchips');
 cheatEl.querySelector('.ckeys').textContent = matchMedia('(pointer:coarse)').matches ? 'tap a row to use it · ◀ ▶ change values' : '↑↓ choose · ←→ change · Enter use · Tab / Q E switch page · Esc close';
 const evStop = (el, f) => el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(e); });
 function cheatUse(i, d) {
   const it = cheatRows[i]; if (!it) return;
-  if (it.adj) it.adj(d || 1); else if (it.t) { CHEAT[it.t] = !CHEAT[it.t]; cheatSay((TOG_NAME[it.t] || it.l) + (CHEAT[it.t] ? ' ON' : ' OFF')); } else if (!d) it.f();
+  if (it.info) return; if (it.adj) it.adj(d || 1); else if (it.t) { CHEAT[it.t] = !CHEAT[it.t]; cheatSay((TOG_NAME[it.t] || it.l) + (CHEAT[it.t] ? ' ON' : ' OFF')); } else if (!d) it.f();
   cheatRow = i; cheatDraw(); const r = cheatList.children[i]; if (r && !it.adj) { r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 140); }
 }
 function cheatTab(d) { const ks = Object.keys(CHEAT_TABS); CHEAT.tab = ks[(ks.indexOf(CHEAT.tab) + d + ks.length) % ks.length]; cheatRow = 0; cheatDraw(); }
@@ -8572,6 +8581,7 @@ function cheatDraw() {
     const v = document.createElement('span'); v.className = 'cv';
     if (it.adj) { const L = document.createElement('span'), R2 = document.createElement('span'), val = document.createElement('span'); L.className = R2.className = 'ca'; L.textContent = '◀'; R2.textContent = '▶'; val.textContent = it.v(); v.append(L, val, R2); evStop(L, () => cheatUse(i, -1)); evStop(R2, () => cheatUse(i, 1)); }
     else if (it.t) { const sw = document.createElement('span'); sw.className = 'sw' + (CHEAT[it.t] ? ' on' : ''); v.appendChild(sw); }
+    else if (it.info) { r.classList.add('cinfo'); lab.innerHTML = '<b>' + it.l + '</b><small>' + it.info + '</small>'; }
     else { const g = document.createElement('span'); g.className = 'cgo'; g.textContent = it.l.startsWith('GO:') ? 'TELEPORT ›' : '›'; v.appendChild(g); }
     r.appendChild(v);
     evStop(r, () => cheatUse(i, 0)); r.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && cheatRow !== i) { cheatRow = i; [...cheatList.children].forEach((c, k) => c.classList.toggle('sel', k === i)); } });
@@ -8619,6 +8629,8 @@ function cheatPadLoop() {
 // ---- the toggles do their work every frame
 function updCheats(dt) {
   if (pl.dead > 0 || pl.busted > 0) return;
+  if (CHEAT.tankCar && driving && !driving.dead) { driving.health = Math.max(driving.health, 1000); driving.burning = 0; }
+  if (CHEAT.noCalls) for (const p of peds) if (p.call) endCall(p);
   if (CHEAT.god) { pl.health = 100; if (driving && !driving.dead) { driving.health = Math.max(driving.health, 1000); driving.burning = 0; } }
   if (CHEAT.never) { pl.wanted = 0; pl.pts = 0; }
   if (CHEAT.ammo) WEAPONS.forEach((w, i) => { if (!w.melee && pl.owned[i]) pl.ammo[i] = Math.max(pl.ammo[i], 99); });

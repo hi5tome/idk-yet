@@ -5469,14 +5469,14 @@ function makeTree(kind, seed) {
     canopy(W / 2, H / 2 + 2, W / 2 - 3, H / 2 - 3, 7, GREEN);
     if (kind !== 'bush') { const fc = kind === 'flower' ? [H2('#ff9ad0'), H2('#e0559a')] : [H2('#ff5a4a'), H2('#b8282a')]; for (let i = 0; i < (kind === 'flower' ? 14 : 10); i++) { const x = 4 + rnd() * (W - 8) | 0, y = 4 + rnd() * (H - 10) | 0; if (part[y * W + x] === 2) { set(x, y, fc[0], 3); if (part[(y + 1) * W + x] === 2) set(x, y + 1, fc[1], 3); } } }
   } else if (kind === 'tuft') {
-    for (let i = 0; i < 6; i++) { const x = 2 + i * 1.6, h = 4 + rnd() * 5; for (let t = 0; t < h; t++) set(x + (t / h) * (i - 2.5) * 0.6, H - 1 - t, GREEN[t > h * 0.6 ? 0 : 1], 2); }
+    for (let i = 0; i < 9; i++) { const x = 1.5 + i * 1.1 + rnd() * 0.6, h = 3 + rnd() * 6 * (1 - Math.abs(i - 4) / 6), lean = (i - 4) * 0.35 + (rnd() - 0.5) * 0.6; for (let t = 0; t < h; t++) set(x + (t / h) * lean * 1.4, H - 1 - t, GREEN[t > h * 0.55 ? 0 : t < 2 ? 2 : 1], 2); }
   }
   // outline: the dark of what it wraps (dark green / dark red / dark brown)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, k = i * 4;
     if (col[i]) { D[k] = col[i][0]; D[k + 1] = col[i][1]; D[k + 2] = col[i][2]; D[k + 3] = 255; continue; }
     let nb = -1; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + a, yy = y + b; if (xx >= 0 && yy >= 0 && xx < W && yy < H && col[yy * W + xx]) { nb = yy * W + xx; break; } }
-    if (nb < 0) continue;
+    if (nb < 0 || kind === 'tuft') continue;
     const q = col[nb]; D[k] = q[0] * 0.28 + 8 | 0; D[k + 1] = q[1] * 0.28 + 6 | 0; D[k + 2] = q[2] * 0.28 + 14 | 0; D[k + 3] = 255;
   }
   c.putImageData(img, 0, 0);
@@ -5771,6 +5771,32 @@ function nrm(a, b, c) { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[
 const colCache = new Map(); function C(h) { if (!colCache.has(h)) colCache.set(h, new THREE.Color(h)); return colCache.get(h); }
 function shadeHex(h, k) { const c = new THREE.Color(h); c.multiplyScalar(k); return '#' + c.getHexString(); }
 const vcMat = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: grad, side: THREE.DoubleSide });
+// surface detail: grass speckle + sun-bleached patches, asphalt grain + repair patches, paving grain. World-anchored so it never swims.
+const groundDetail = sh => {
+  sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec3 vWP; varying float vUp;\nvoid main() {')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\n  vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vUp = normalize(mat3(modelMatrix) * objectNormal).y;');
+  sh.fragmentShader = sh.fragmentShader.replace('void main() {', `varying vec3 vWP; varying float vUp;
+float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hh(i), hh(i + vec2(1, 0)), f.x), mix(hh(i + vec2(0, 1)), hh(i + vec2(1, 1)), f.x), f.y); }
+void main() {`).replace('#include <color_fragment>', `#include <color_fragment>
+  if (abs(vUp) > 0.7) {
+    vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), sat = (mx - mn) / (mx + 1e-4);
+    vec2 cell = floor(vWP.xz * 5.0); float h = hh(cell), h2 = hh(cell + 17.3), big = vn(vWP.xz * 0.07) * 0.65 + vn(vWP.xz * 0.21) * 0.35;
+    if (c.g > c.r * 1.25 && c.g > c.b * 1.25) {            // grass
+      c *= 0.88 + 0.2 * h;
+      c = mix(c, c * vec3(1.22, 1.1, 0.7), smoothstep(0.5, 0.8, big) * 0.75);   // dry yellowish patches
+      c = mix(c, c * vec3(0.78, 0.92, 0.86), smoothstep(0.42, 0.12, big) * 0.7);       // lush darker patches
+      if (h2 > 0.9) c *= 0.76; else if (h2 < 0.05) c *= 1.25;                      // blades
+    } else if (mx < 0.14 && sat < 0.2) {                    // asphalt
+      c *= 0.9 + 0.2 * h; c *= 0.9 + 0.2 * smoothstep(0.3, 0.8, big);
+      if (h2 > 0.985) c *= 1.5;                                                      // stones in the tarmac
+    } else if (sat < 0.5 && c.r > c.g && c.g > c.b && mx > 0.3) {   // paving / sand
+      c *= 0.95 + 0.08 * h;
+    }
+    diffuseColor.rgb = c;
+  }`);
+};
+vcMat.onBeforeCompile = groundDetail; const DMAT = {}; function dmat(c) { if (!DMAT[c]) { DMAT[c] = new THREE.MeshToonMaterial({ color: c, gradientMap: grad }); DMAT[c].onBeforeCompile = groundDetail; } return DMAT[c]; }
 const chunks = new Map();
 function chunk(x, z) { const k = Math.floor(x / 128) * 1000 + Math.floor(z / 128); if (!chunks.has(k)) chunks.set(k, new GB()); return chunks.get(k); }
 const groundGB = new GB();
@@ -5782,7 +5808,7 @@ const groundGB = new GB();
   // sand: the island outline pushed out ~7 m; grass: the outline, pulled back on the beach side
   const cen = { x: ISL.ox, z: ISL.oz };
   const grow = (poly, d) => poly.map((p, i) => { const a = poly[(i - 1 + poly.length) % poly.length], b = poly[(i + 1) % poly.length]; const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1; return { x: p.x + dz / l * d, z: p.z - dx / l * d }; });
-  const shapeMesh = (poly, y, color) => { const sh = new THREE.Shape(poly.map(p => new THREE.Vector2(p.x, -p.z))); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, mat(color)); m.position.y = y; m.receiveShadow = true; scene.add(m); return m; };
+  const shapeMesh = (poly, y, color) => { const sh = new THREE.Shape(poly.map(p => new THREE.Vector2(p.x, -p.z))); const g = new THREE.ShapeGeometry(sh); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, dmat(color)); m.position.y = y; m.receiveShadow = true; scene.add(m); return m; };
   shapeMesh(grow(ISL_OUTLINE, 7), -0.02, '#f2dc9c'); shapeMesh(grow(ISL_OUTLINE, -7), -0.03, '#f2dc9c');
   const beachPts = BEACH.map(([a, b]) => BP(a, b));
   const grass = ISL_OUTLINE.map(p => { // pull the south-west shore back to leave a wide beach
@@ -5803,6 +5829,8 @@ groundGB.ribbon(hwyPts, HW / 2, 0.03, '#4d4c52');
 groundGB.ribbon(hwyPts, 0.12, 0.036, '#f2c43a', 0.2); groundGB.ribbon(hwyPts, 0.12, 0.036, '#f2c43a', -0.2);
 for (let i = 0; i < hwyPts.length - 3; i += 6) for (const o of [-3.4, 3.4]) groundGB.ribbon(hwyPts.slice(i, i + 3), 0.12, 0.036, '#efece4', o);
 groundGB.ribbon(hwyPts, 0.12, 0.036, '#efece4', HW / 2 - 0.4); groundGB.ribbon(hwyPts, 0.12, 0.036, '#efece4', -HW / 2 + 0.4);
+streetPts.forEach(p => { for (const o of [-1, 1]) groundGB.ribbon(p, 0.14, 0.026, '#c9c0a8', o * (SW / 2 + 0.04)); });
+for (const o of [-1, 1]) groundGB.ribbon(hwyPts, 0.16, 0.032, '#c9c0a8', o * (HW / 2 + 0.05));
 { const gm = groundGB.mesh(vcMat); gm.receiveShadow = true; scene.add(gm); }
 // bridge deck where the highway leaves the island
 {
@@ -6079,15 +6107,18 @@ window.VEG_EXTRA = { streetTrees: nStreetTrees, beds: nBeds };
   const camQ = new Q().setFromRotationMatrix(new THREE.Matrix4().extractRotation(new THREE.Matrix4().lookAt(camOffDir(), new V3(), new V3(0, 1, 0))));
   const shG = new THREE.CircleGeometry(1, 10); shG.rotateX(-Math.PI / 2); shG.scale(1, 1, 0.6);
   let shN = 0; for (const k in vegTypes) shN += vegTypes[k].list.length;
-  const shadows = new THREE.InstancedMesh(shG, new THREE.MeshBasicMaterial({ color: '#6a5f9e', transparent: true, opacity: 0.38, depthWrite: false }), shN); let si = 0;
+  const tint = new THREE.Color();
+  const shadows = new THREE.InstancedMesh(shG, new THREE.MeshBasicMaterial({ color: '#1c2418', transparent: true, opacity: 0.22, depthWrite: false }), shN); let si = 0;
   for (const k in vegTypes) {
     const v = vegTypes[k]; if (!v.list.length) continue;
     const g = v.g.clone(); g.applyQuaternion(camQ);
     const vm = new THREE.MeshBasicMaterial({ map: v.tex, alphaTest: 0.5 }); vm.userData.sway = k.startsWith('tuft') ? 0.05 : k.startsWith('palm') ? 0.03 : SMALL.includes(k) ? 0.035 : 0.018; seeThrough(vm); vegMats.push(vm); const im = new THREE.InstancedMesh(g, vm, v.list.length);
     if (!k.startsWith('tuft')) { im.castShadow = true; vm.shadowSide = THREE.DoubleSide; im.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: v.tex, alphaTest: 0.5 }); }
     v.list.forEach(([x, z], i) => {
-      q.position.set(x, 0, z); q.updateMatrix(); im.setMatrixAt(i, q.matrix);
-      if (!k.startsWith('tuft')) { const sz = SMALL.includes(k) ? 0.9 : k.startsWith('palm') ? 0.9 : 1.6; q.position.set(x, 0.02, z); q.scale.set(sz, 1, sz); q.updateMatrix(); shadows.setMatrixAt(si++, q.matrix); q.scale.set(1, 1, 1); }
+      const hv = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1, big = !SMALL.includes(k) && !k.startsWith('tuft');
+      const sc = big ? 0.82 + hv * 0.4 : 0.85 + hv * 0.3; q.position.set(x, 0, z); q.scale.set(sc, sc, sc); q.updateMatrix(); im.setMatrixAt(i, q.matrix); q.scale.set(1, 1, 1);
+      tint.setRGB(0.9 + hv * 0.14, 0.92 + ((hv * 7.3) % 1) * 0.1, 0.88 + ((hv * 3.1) % 1) * 0.1); im.setColorAt(i, tint);
+      if (!k.startsWith('tuft')) { const sz = SMALL.includes(k) ? 0.75 : k.startsWith('palm') ? 0.7 : 1.15; q.position.set(x, 0.02, z); q.scale.set(sz, 1, sz); q.updateMatrix(); shadows.setMatrixAt(si++, q.matrix); q.scale.set(1, 1, 1); }
     });
     im.frustumCulled = false; scene.add(im);
   }
@@ -7041,6 +7072,16 @@ function updArea(dt) {
       // the lane coming in toward the junction (drive on the right)
       const mx = -tx * dir, mz = -tz * dir, rx = -mz, rz = mx, sx = cx + rx * R0.half / 2, sz = cz + rz * R0.half / 2;
       W2.box(sx, 0.03, sz, R0.half - 0.4, 0.012, 0.4, Math.atan2(rx, rz), '#efece4'); nStop++; } }
+
+  // 8. ROAD WEAR: manholes and darker repair patches on the streets, kerbside drains
+  let nWear = 0;
+  for (let ri = 0; ri < ROADS.length; ri++) { const R0 = ROADS[ri], pts = R0.pts;
+    for (let i = 5; i < pts.length - 5; i += 9) { const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l, yaw = Math.atan2(dx, dz);
+      if (nearJ(a.x, a.z, R0.half + 5) || onBridge(a.x, a.z)) continue; const r = Math.abs(Math.sin(i * 91.7 + ri * 13.1) * 1e4) % 1;
+      if (r < 0.28) { const o = (R0.half * 0.5) * (r < 0.14 ? 1 : -1); W2.box(a.x + nx * o, 0.031, a.z + nz * o, 0.75, 0.01, 0.75, yaw + 0.785, '#3a393e'); W2.box(a.x + nx * o, 0.033, a.z + nz * o, 0.5, 0.01, 0.5, yaw + 0.785, '#4a4950'); nWear++; }
+      else if (r < 0.5) { const o = (r - 0.39) * R0.half * 1.4; W2.box(a.x + nx * o, 0.029, a.z + nz * o, 1.4 + r * 3, 0.008, 2 + r * 5, yaw, '#46454b'); nWear++; }
+      else if (r < 0.62) { const o = (R0.half - 0.35) * (r < 0.56 ? 1 : -1); W2.box(a.x + nx * o, 0.031, a.z + nz * o, 0.32, 0.01, 0.8, yaw, '#222128'); nWear++; }
+    } }
   // 6. MORE VARIETY: trailer parks, gas stations, basketball courts, beach gear
   let nTrail = 0, nGas = 0, nCourt = 0, nBeach = 0;
   const TR_COL = ['#f2f0ea', '#e9dcc0', '#bfe0e8', '#f6c6d8', '#d8e8c0'];
@@ -7086,7 +7127,7 @@ function updArea(dt) {
       const [tx, tz] = rot(x, z, yaw, 1.4, 0.4); W2.box(tx, 0.01, tz, 0.9, 0.03, 1.9, yaw + 0.3, pick(['#3a8fd0', '#f2c43a', '#ef5f8f', '#38b39a'])); }
     claim(x, z, 3, 3, yaw, 0); AT.beach = (AT.beach || []).concat([[x, z]]); nBeach++;
   }
-  window.WORLD2b = { dashes: nDash, stops: nStop, trailers: nTrail, gas: nGas, courts: nCourt, beach: nBeach };
+  window.WORLD2b = { wear: nWear, dashes: nDash, stops: nStop, trailers: nTrail, gas: nGas, courts: nCourt, beach: nBeach };
   const wm = W2.mesh(vcMat); wm.castShadow = wm.receiveShadow = true; scene.add(wm);
   window.WORLD2 = { towers: nTow, billboards: nBill, umbrellas: nUmb, roofBits: nRoof, docks: nDock, at: AT };
 }
@@ -7840,9 +7881,9 @@ const KEYS = [ // hour, sun colour, sun intensity, ambient colour, ambient inten
   [0, '#6a7ab8', 0.25, '#2a2f6a', 0.55, '#141a38', '#5a6098'],
   [5, '#8a80c0', 0.3, '#3a3a7a', 0.6, '#262a50', '#7078a8'],
   [6.3, '#ffb27a', 0.9, '#9a7ab8', 0.8, '#e8a08a', '#d8b0b0'],
-  [8, '#fff0d8', 1.55, '#a9a4d6', 0.92, '#bfc3cc', '#ffffff'],
-  [12, '#fff7ec', 1.7, '#aaa6cf', 0.95, '#bfc3cc', '#ffffff'],
-  [16.5, '#ffe2b0', 1.6, '#a69ed0', 0.92, '#c8c0c0', '#fff4e8'],
+  [8, '#fff0d8', 1.38, '#a4a8e2', 1.1, '#bfc3cc', '#ffffff'],
+  [12, '#fff7ec', 1.5, '#a6aae0', 1.15, '#bfc3cc', '#ffffff'],
+  [16.5, '#ffe2b0', 1.42, '#a6a0d8', 1.1, '#c8c0c0', '#fff4e8'],
   [18.4, '#ff9a5a', 1.25, '#9a7ab8', 0.85, '#f0906a', '#ffd0b0'],
   [19.4, '#ff6a6a', 0.6, '#6a5aa8', 0.7, '#8a5a8a', '#c8a0c0'],
   [20.4, '#7a7ac0', 0.3, '#3a3a7a', 0.6, '#2a2a5a', '#7a80b0'],
@@ -8521,7 +8562,7 @@ function cheatBlowNearby() {
 }
 function cheatWantedSet(n) { pl.wanted = n; pl.pts = STAR_PTS[n] || 0; pl.lostSight = 0; cheatSay(n ? n + ' STAR' + (n > 1 ? 'S' : '') : 'WANTED CLEARED'); }
 function cheatAllWeapons() { pl.owned = WEAPONS.map(() => 1); WEAPONS.forEach((w, i) => { if (!w.melee) pl.ammo[i] = [0, 0, 0, 999, 999, 999, 999, 999][i] || 999; }); saveShop(); cheatSay('ALL WEAPONS'); }
-const CHANGELOG = [["v4.0", "Pro pause menu (Esc / P / ❚❚ / controller Menu): Resume, Map, Stats, Settings, Controls, Cheats, About. Settings saved: resolution (Retro/Classic/Sharp), screen shake, minimap, clock, performance overlay, full screen. Stats saved: time played, distance on foot/driven, top speed, cars entered, most wanted, packages. Auto-pauses when you leave the app."], ["v3.9", "Living world: plants sway in the wind, ~800 street trees, ~2500 flower/bush beds, seagull flocks. Roads fixed: duplicate crosswalks removed, dashed centre lines + stop lines on side streets. Cleaner pro look: island names on map, tidy legend, controls panel (H), debug text hidden (F3)."], ["v3.8", "Cheat menu covers everything: invisible to cops, no witness calls, end search, stop calls, explosive bullets, one-hit kills, +grenades, +rockets, indestructible car, teleports to gas stations, courts, trailer parks, beaches, water towers and docks. This change log."], ["v3.7", "8 new cars: wagon, coupe, convertible, lowrider, beach buggy, golf cart, box truck, monster truck. 4 new weapons: sniper, minigun, grenade, RPG. Gas stations, half-courts, trailer parks, beach umbrellas and lifeguard towers. GTA 6-style heat: cops need line of sight, red/blue search zone on the maps, witnesses phone the cops."], ["v3.6", "No more double-tap or pinch zoom. iOS app (IPA) version."], ["v3.5", "Full screen button, turn-sideways card on phones, game re-fits when rotating."], ["v3.4", "Water towers, highway billboards, patio umbrellas, chimneys and dishes, wooden docks with boats."], ["v3.3", "Car damage like the video: small dents, parts fly off (doors, hood, bumpers, mirrors, lights, hubcaps), engine bay under a lost hood. Fixed a physics slowdown from old debris."], ["v3.2", "GTA-style weapon wheel, cleaner guns in hand, new cheat menu, cop doors open, falling animation."], ["v3.1", "Get in/out of cars through the door, walk bob, rolling money counter."], ["v3.0", "More cops at high stars, car explosions hurt you."], ["v2.9", "Playtest fixes: console spam, help text overlap."], ["v2.8", "First cheat menu, characters matched closer to the video."], ["v2.7", "Hood no longer glitches, guns always held, redrawn gun models."], ["v2.6", "Vice Beach island, crosswalks, hydrants, bus shelters, planters."], ["v2.5", "Characters rebuilt from the video's sprites."]];
+const CHANGELOG = [["v4.1", "Better looks: textured grass with dry + lush patches and blades, asphalt grain with stones and repair patches, manholes and drains, kerbs on every road, paving grain. Softer cooler daytime shadows, soft contact shadows under plants, trees vary in size and colour, new grass tufts."], ["v4.0", "Pro pause menu (Esc / P / ❚❚ / controller Menu): Resume, Map, Stats, Settings, Controls, Cheats, About. Settings saved: resolution (Retro/Classic/Sharp), screen shake, minimap, clock, performance overlay, full screen. Stats saved: time played, distance on foot/driven, top speed, cars entered, most wanted, packages. Auto-pauses when you leave the app."], ["v3.9", "Living world: plants sway in the wind, ~800 street trees, ~2500 flower/bush beds, seagull flocks. Roads fixed: duplicate crosswalks removed, dashed centre lines + stop lines on side streets. Cleaner pro look: island names on map, tidy legend, controls panel (H), debug text hidden (F3)."], ["v3.8", "Cheat menu covers everything: invisible to cops, no witness calls, end search, stop calls, explosive bullets, one-hit kills, +grenades, +rockets, indestructible car, teleports to gas stations, courts, trailer parks, beaches, water towers and docks. This change log."], ["v3.7", "8 new cars: wagon, coupe, convertible, lowrider, beach buggy, golf cart, box truck, monster truck. 4 new weapons: sniper, minigun, grenade, RPG. Gas stations, half-courts, trailer parks, beach umbrellas and lifeguard towers. GTA 6-style heat: cops need line of sight, red/blue search zone on the maps, witnesses phone the cops."], ["v3.6", "No more double-tap or pinch zoom. iOS app (IPA) version."], ["v3.5", "Full screen button, turn-sideways card on phones, game re-fits when rotating."], ["v3.4", "Water towers, highway billboards, patio umbrellas, chimneys and dishes, wooden docks with boats."], ["v3.3", "Car damage like the video: small dents, parts fly off (doors, hood, bumpers, mirrors, lights, hubcaps), engine bay under a lost hood. Fixed a physics slowdown from old debris."], ["v3.2", "GTA-style weapon wheel, cleaner guns in hand, new cheat menu, cop doors open, falling animation."], ["v3.1", "Get in/out of cars through the door, walk bob, rolling money counter."], ["v3.0", "More cops at high stars, car explosions hurt you."], ["v2.9", "Playtest fixes: console spam, help text overlap."], ["v2.8", "First cheat menu, characters matched closer to the video."], ["v2.7", "Hood no longer glitches, guns always held, redrawn gun models."], ["v2.6", "Vice Beach island, crosswalks, hydrants, bus shelters, planters."], ["v2.5", "Characters rebuilt from the video's sprites."]];
 const CHEAT_TABS = {
   PLAYER: () => [
     { l: 'OUTFIT', v: () => (lookI + 1) + ' / ' + OUTFITS.length, adj: d => { lookI = (lookI + d + OUTFITS.length) % OUTFITS.length; wearLine(OUTFITS[lookI]); saveShop(); } },
@@ -8601,7 +8642,7 @@ cheatCss.textContent = `
 document.head.appendChild(cheatCss);
 const cheatBtn = document.createElement('div'); cheatBtn.id = 'cheatbtn'; cheatBtn.className = 'pix'; cheatBtn.textContent = '★ CHEATS'; document.body.appendChild(cheatBtn);
 const cheatEl = document.createElement('div'); cheatEl.id = 'cheat'; cheatEl.className = 'pix';
-cheatEl.innerHTML = '<div class="cbox"><div class="chead"><div><div class="ctitle">CHEATS</div><div class="csub">KEY LENTO TESTER MENU · v4.0</div></div><div class="cchips"></div><span class="cx">✕</span></div><div class="ctabs"></div><div class="clist"></div><div class="cfoot"><span class="ckeys"></span><span>game paused</span></div></div>';
+cheatEl.innerHTML = '<div class="cbox"><div class="chead"><div><div class="ctitle">CHEATS</div><div class="csub">KEY LENTO TESTER MENU · v4.1</div></div><div class="cchips"></div><span class="cx">✕</span></div><div class="ctabs"></div><div class="clist"></div><div class="cfoot"><span class="ckeys"></span><span>game paused</span></div></div>';
 document.body.appendChild(cheatEl);
 const cheatTabsEl = cheatEl.querySelector('.ctabs'), cheatList = cheatEl.querySelector('.clist'), cheatChips = cheatEl.querySelector('.cchips');
 cheatEl.querySelector('.ckeys').textContent = matchMedia('(pointer:coarse)').matches ? 'tap a row to use it · ◀ ▶ change values' : '↑↓ choose · ←→ change · Enter use · Tab / Q E switch page · Esc close';
@@ -9026,7 +9067,7 @@ function pauseDraw() {
   const hh = typeof clockH !== 'undefined' ? String(clockH | 0).padStart(2, '0') + ':' + String((clockH % 1) * 60 | 0).padStart(2, '0') : '';
   pauseEl.innerHTML = `<div class="pw"><div class="ph"><div class="pt">PAUSED<small>${areaName()} · ${hh}</small></div><div class="pinfo"><b>$${pl.money.toLocaleString()}</b><br><span class="stars">${stars}</span></div></div>
 <div class="pb"><div class="tabs">${TABS.map((t, i) => `<div class="tab${i === PAUSE.tab ? ' on' : ''}" data-tab="${i}">${t}</div>`).join('')}</div><div class="pane">${paneHTML()}</div></div>
-<div class="pf"><span>KEY LENTO · v4.0</span><span>↑↓ select · ENTER / A confirm · ESC / B back</span></div></div>`;
+<div class="pf"><span>KEY LENTO · v4.1</span><span>↑↓ select · ENTER / A confirm · ESC / B back</span></div></div>`;
 }
 function openPause(tab) {
   if (PAUSE.open || (typeof CHEAT !== 'undefined' && CHEAT.open) || (typeof mapOpen !== 'undefined' && mapOpen) || (typeof shopOpen !== 'undefined' && shopOpen) || pl.dead > 0 || pl.busted > 0) return;

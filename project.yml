@@ -1,0 +1,24 @@
+name: RetroGTA
+options:
+  bundleIdPrefix: com.hihellohejo
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  RetroGTA:
+    type: application
+    platform: iOS
+    sources:
+      - path: RetroGTA
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.hihellohejo.retrogta
+        PRODUCT_NAME: RetroGTA
+        MARKETING_VERSION: "3.6"
+        CURRENT_PROJECT_VERSION: "36"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: RetroGTA/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        SWIFT_VERSION: "5.0"

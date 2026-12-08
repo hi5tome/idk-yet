@@ -6163,6 +6163,22 @@ const VEH = {
     prof: [[-5.25,0.5],[-5.25,3.1],[5.0,3.1],[5.25,2.7],[5.25,0.5]], pal: ['#f2f0ea'] },
   garbage:  { name: 'Garbage Truck', rar: 0, len: 8.0, wid: 2.4, wb: 4.4, track: 2.0, wheelR: 0.5, rideH: 0.8, topH: 3.0, mass: 10000, power: 220000, maxF: 32000, top: 27, drive: 'rwd', grip: 1.0,
     prof: [[-4.0,0.6],[-4.0,3.0],[1.6,3.0],[1.6,2.7],[3.6,2.7],[4.0,1.9],[4.0,0.6]], pal: ['#3f8f4a'] },
+  wagon:    { name: 'Station Wagon', rar: 10, len: 5.0, wid: 1.85, wb: 2.95, track: 1.56, wheelR: 0.33, rideH: 0.44, topH: 1.42, mass: 1500, power: 95000, maxF: 12500, top: 40, drive: 'rwd', grip: 1.2,
+    prof: [[-2.5,0.38],[-2.5,1.38],[0.45,1.42],[1.1,1.0],[2.4,0.9],[2.5,0.72],[2.5,0.38]], pal: ['#8a6a4c', '#e9dcc0', '#5b6f8a', '#2f6e5a', '#b9bcc4'] },
+  coupe:    { name: 'Sport Coupe', rar: 6, len: 4.4, wid: 1.85, wb: 2.6, track: 1.58, wheelR: 0.33, rideH: 0.36, topH: 1.28, mass: 1350, power: 210000, maxF: 17000, top: 64, drive: 'rwd', grip: 1.4,
+    prof: [[-2.2,0.35],[-2.2,0.9],[-1.4,0.95],[-0.5,1.28],[0.4,1.28],[1.0,0.95],[2.1,0.85],[2.2,0.62],[2.2,0.35]], pal: ['#e9473b', '#f2f0ea', '#2b2a33', '#38b39a', '#f2c43a'] },
+  convertible: { name: 'Convertible', rar: 5, len: 4.6, wid: 1.85, wb: 2.7, track: 1.58, wheelR: 0.33, rideH: 0.38, topH: 1.12, mass: 1400, power: 170000, maxF: 15500, top: 56, drive: 'rwd', grip: 1.3,
+    prof: [[-2.3,0.35],[-2.3,0.95],[0.2,0.98],[0.45,1.12],[0.6,1.12],[1.0,0.95],[2.2,0.85],[2.3,0.65],[2.3,0.35]], pal: ['#ef5f8f', '#f2f0ea', '#38b39a', '#f2c43a', '#7a3fb0'] },
+  lowrider: { name: 'Lowrider', rar: 3, len: 5.3, wid: 1.9, wb: 3.1, track: 1.6, wheelR: 0.31, rideH: 0.3, topH: 1.25, mass: 1700, power: 120000, maxF: 13500, top: 44, drive: 'rwd', grip: 1.15, springHz: 1.3, travel: 0.32,
+    prof: [[-2.65,0.3],[-2.65,0.82],[-1.5,0.86],[-0.9,1.25],[0.5,1.27],[1.1,0.88],[2.55,0.8],[2.65,0.62],[2.65,0.3]], pal: ['#7a3fb0', '#2f7fd6', '#d8341f', '#38b39a', '#f2c43a'] },
+  buggy:    { name: 'Beach Buggy', rar: 4, len: 3.4, wid: 1.8, wb: 2.2, track: 1.62, wheelR: 0.42, rideH: 0.62, topH: 1.2, mass: 850, power: 110000, maxF: 12000, top: 46, drive: 'rwd', grip: 1.25, open: true, springHz: 1.4, travel: 0.34,
+    prof: [[-1.7,0.5],[-1.7,1.05],[-0.6,1.1],[0.5,1.0],[1.7,0.8],[1.7,0.5]], pal: ['#f08a3c', '#38b39a', '#f2c43a', '#ef5f8f'] },
+  golfcart: { name: 'Golf Cart', rar: 2, len: 2.5, wid: 1.3, wb: 1.7, track: 1.1, wheelR: 0.22, rideH: 0.3, topH: 0.85, mass: 450, power: 16000, maxF: 3500, top: 13, drive: 'rwd', grip: 1.1, open: true,
+    prof: [[-1.25,0.3],[-1.25,0.8],[0.5,0.85],[1.25,0.7],[1.25,0.3]], pal: ['#f2f0ea', '#e9dcc0', '#7bb06a'] },
+  boxtruck: { name: 'Box Truck', rar: 4, len: 7.0, wid: 2.3, wb: 4.2, track: 1.9, wheelR: 0.45, rideH: 0.65, topH: 3.2, mass: 5500, power: 190000, maxF: 26000, top: 32, drive: 'rwd', grip: 1.05,
+    prof: [[-3.5,0.6],[-3.5,3.2],[1.6,3.2],[1.6,2.4],[2.1,2.35],[3.0,1.6],[3.5,1.4],[3.5,0.6]], pal: ['#f2f0ea', '#e9dcc0', '#3a6fa0'] },
+  monster:  { name: 'Monster Truck', rar: 0.5, len: 4.6, wid: 2.6, wb: 2.9, track: 2.3, wheelR: 0.95, rideH: 1.6, topH: 2.9, mass: 3500, power: 300000, maxF: 30000, top: 50, drive: 'awd', grip: 1.35, springHz: 1.1, travel: 0.6, damp: 0.42,
+    prof: [[-2.3,1.3],[-2.3,2.1],[-0.5,2.1],[-0.3,2.9],[0.9,2.9],[1.3,2.2],[2.3,2.05],[2.3,1.3]], pal: ['#2f7fd6', '#d8341f', '#38b39a', '#2b2a33'] },
 };
 for (const k in VEH) { const v = VEH[k]; if (v.base) { const b = VEH[v.base]; for (const f in b) if (v[f] === undefined) v[f] = b[f]; } }
 // fill physics defaults and register with the car system
@@ -6610,7 +6626,7 @@ function updDamage(dt) {
 }
 
 // ---- parked cars: a couple hundred in lots and driveways, rarer cars less likely, colours from each model's palette
-const PARKABLE = ['compact', 'sedan', 'work', 'van', 'offroad', 'muscle', 'hyper', 'limo', 'taxi', 'tow'];
+const PARKABLE = ['compact', 'sedan', 'work', 'van', 'offroad', 'muscle', 'hyper', 'limo', 'taxi', 'tow', 'wagon', 'coupe', 'convertible', 'lowrider', 'buggy', 'golfcart', 'boxtruck', 'monster'];
 function rollType() { let tot = 0; for (const k of PARKABLE) tot += CARS[k].rar; let r = R() * tot; for (const k of PARKABLE) { r -= CARS[k].rar; if (r <= 0) return k; } return 'sedan'; }
 
 const parkedCars = [];
@@ -6909,6 +6925,10 @@ function updArea(dt) {
   // nothing solid within r (buildings, poles, props), checked against the solid grid
   const clearOf = (x, z, r) => { const a = solidGrid.get(Math.floor(x / SG) * 100003 + Math.floor(z / SG)) || []; for (const o of a) { const dx = x - o.cx, dz = z - o.cz, lx = Math.abs(dx * o.c - dz * o.s), lz = Math.abs(dx * o.s + dz * o.c); if (lx < o.hx + r && lz < o.hz + r) return false; } return true; };
   const mid = P => { let x = 0, z = 0; for (const q of P) { x += q.x; z += q.z; } return { x: x / P.length, z: z / P.length }; };
+  // the drawn shoreline (sand ring) sits outside the walk mask, so test water against the drawn shapes
+  const grow2 = (poly, d) => poly.map((p, i) => { const a = poly[(i - 1 + poly.length) % poly.length], b = poly[(i + 1) % poly.length]; const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1; return { x: p.x + dz / l * d, z: p.z - dx / l * d }; });
+  const SHORE = [grow2(ISL_OUTLINE, 7), grow2(KEY2, 7), grow2(KEY3, 8)];
+  const wet = (a, b) => (!SHORE.some(P => pip(P, a, b)) || pip(HARBOUR, a, b)) && !onBridge(a, b);
 
   // 1. water towers: four legs, braces, a fat tank with the town name, a cone cap
   const tankMat = n => new THREE.MeshLambertMaterial({ map: (t => { t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; return t; })(signTex(128, 32, (g, w, h) => { g.fillStyle = '#e8eef2'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9d6de'; g.fillRect(0, h - 5, w, 5); g.fillStyle = '#2f8f86'; g.font = 'bold 13px monospace'; g.textAlign = 'center'; g.fillText(n, w / 4, 21); g.fillText(n, w * 3 / 4, 21); })) });
@@ -6959,10 +6979,6 @@ function updArea(dt) {
     if (R() < 0.3) { const [x, z] = rot(h.x, h.z, h.yaw, -h.w / 2 - 0.15, -h.d / 2 + 1); W2.box(x, top - 0.9, z, 0.15, 0.15, 0.5, h.yaw, '#8a8e9a'); W2.box(x, top - 1.0, z, 0.08, 0.75, 0.75, h.yaw, '#e8eef2'); nRoof++; }
   }
 
-  // the drawn shoreline (sand ring) sits outside the walk mask, so test water against the drawn shapes
-  const grow2 = (poly, d) => poly.map((p, i) => { const a = poly[(i - 1 + poly.length) % poly.length], b = poly[(i + 1) % poly.length]; const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1; return { x: p.x + dz / l * d, z: p.z - dx / l * d }; });
-  const SHORE = [grow2(ISL_OUTLINE, 7), grow2(KEY2, 7), grow2(KEY3, 8)];
-  const wet = (a, b) => (!SHORE.some(P => pip(P, a, b)) || pip(HARBOUR, a, b)) && !onBridge(a, b);
   const DOCKPTS = [];
   // 5. little wooden docks where land meets water, many with a boat tied up
   for (let n = 0; n < 6000 && nDock < 40; n++) {
@@ -6978,6 +6994,57 @@ function updArea(dt) {
     if (R() < 0.75) { const [bx, bz] = rot(x, z, yaw, 2.8, len - 3); boat(bx, bz, yaw); }
     DOCKPTS.push(...mine); AT.dock.push(rot(x, z, yaw, 0, len - 4)); claim(x, z, 2, 2, 0, 1); nDock++;
   }
+
+  // a whole rectangle is dry land, off the road and empty
+  const areaFree = (x, z, hw, hd, yaw, strict) => { for (let u = -hw; u <= hw + 0.01; u += 4) for (let v = -hd; v <= hd + 0.01; v += 4) { const [px, pz] = rot(x, z, yaw, u, v), mm = mget(px, pz); if (mm === 0 || mm === 2 || wet(px, pz) || nearRoad(px, pz, 2.5) || !(strict ? clearOf(px, pz, 1.2) : clearBig(px, pz, 1))) return false; } return true; };
+  const clearBig = (x, z, r) => { const a = solidGrid.get(Math.floor(x / SG) * 100003 + Math.floor(z / SG)) || []; for (const o of a) { if (o.hx < 0.9 && o.hz < 0.9) continue; const dx = x - o.cx, dz = z - o.cz, lx = Math.abs(dx * o.c - dz * o.s), lz = Math.abs(dx * o.s + dz * o.c); if (lx < o.hx + r && lz < o.hz + r) return false; } return true; };
+  const findArea = (cx, cz, rad, hw, hd, strict) => { for (let k = 0; k < 600; k++) { const a = R() * 6.283, d = R() * rad, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, yaw = (R() * 4 | 0) * Math.PI / 2 + 0.3; if (areaFree(x, z, hw, hd, yaw, strict)) return { x, z, yaw }; } return null; };
+  // 6. MORE VARIETY: trailer parks, gas stations, basketball courts, beach gear
+  let nTrail = 0, nGas = 0, nCourt = 0, nBeach = 0;
+  const TR_COL = ['#f2f0ea', '#e9dcc0', '#bfe0e8', '#f6c6d8', '#d8e8c0'];
+  for (const c of [SPAWN, mid(KEY2), { x: SPAWN.x - 160, z: SPAWN.z + 60 }]) {           // trailer parks: rows of mobile homes
+    const s0 = findArea(c.x, c.z, 380, 2, 5.5); if (!s0) continue; const s = s0; const yaw = s0.yaw;
+    for (let n = 0; n < 6; n++) { const f = n === 0 ? s0 : findArea(s0.x, s0.z, 45, 2, 5.5); if (!f) continue; const x = f.x, z = f.z, yaw = f.yaw;
+      const col = pick(TR_COL);
+      W2.box(x, 0, z, 3.0, 0.35, 10, yaw, '#8a8e9a'); W2.box(x, 0.35, z, 3.0, 2.3, 10, yaw, col); W2.box(x, 2.65, z, 3.1, 0.18, 10.1, yaw, '#b8bcc4');
+      const [sx, sz] = rot(x, z, yaw, 1.52, 0); W2.box(sx, 1.2, sz, 0.05, 0.3, 9.6, yaw, pick(['#3a8fd0', '#d8341f', '#38b39a', '#8a6a4c']));
+      for (const v of [-2.5, 2.5]) { const [wx, wz] = rot(x, z, yaw, 1.52, v); W2.box(wx, 1.4, wz, 0.06, 0.7, 1.2, yaw, '#3a4f78'); }
+      const [dx, dz] = rot(x, z, yaw, 2.3, -3); W2.box(dx, 0, dz, 1.4, 0.4, 1.6, yaw, '#a07a55');                    // steps / deck
+      const [fx, fz] = rot(x, z, yaw, 3.4, 1); W2.box(fx, 0, fz, 0.06, 0.6, 0.06, yaw, '#2a2632'); W2.box(fx, 0.6, fz, 0.18, 0.3, 0.3, yaw, '#ef5f8f');   // plastic flamingo
+      addSolid(x, z, 1.5, 5, yaw, 2.6); claim(x, z, 4, 11, yaw); AT.trail = (AT.trail || []).concat([[x, z]]); nTrail++; }
+    if (areaFree(...rot(s.x, s.z, yaw, 4, 0), 3.5, 1, yaw)) { const [lx, lz] = rot(s.x, s.z, yaw, 4, 0); for (const u of [-3, 3]) { const [px, pz] = rot(lx, lz, yaw, u, 0); W2.box(px, 0, pz, 0.08, 1.9, 0.08, yaw, '#8a8e9a'); }
+      for (let k = 0; k < 4; k++) { const [cx, cz] = rot(lx, lz, yaw, -2.2 + k * 1.45, 0); W2.box(cx, 1.1, cz, 0.9, 0.7, 0.04, yaw, pick(['#f2f0ea', '#3a8fd0', '#d8341f', '#f2c43a'])); } }   // washing line
+  }
+  for (const bz of BIZLOTS) { if (nGas >= 5) break;
+    let got = null; for (const v of [-bz.d / 2 - 7, -bz.d / 2 - 9]) { if (got) break; const [x, z] = rot(bz.x, bz.z, bz.yaw, 0, v); if (areaFree(x, z, 6.5, 4.5, bz.yaw + Math.PI / 2)) got = { x, z, yaw: bz.yaw + Math.PI / 2 }; }
+    if (!got) continue; const { x, z, yaw } = got;
+    W2.box(x, 0, z, 14, 0.05, 10, yaw, '#5a5866');
+    for (const [u, v] of [[-5.5, -3.5], [5.5, -3.5], [-5.5, 3.5], [5.5, 3.5]]) { const [px, pz] = rot(x, z, yaw, u, v); W2.box(px, 0, pz, 0.4, 4.4, 0.4, yaw, '#e8eef2'); addSolid(px, pz, 0.25, 0.25, yaw, 4); }
+    W2.box(x, 4.4, z, 13, 0.55, 9, yaw, '#e8eef2'); W2.box(x, 4.4, z, 13.1, 0.2, 9.1, yaw, '#d8341f');                 // canopy with red band
+    for (const u of [-3, 3]) { const [px, pz] = rot(x, z, yaw, u, 0); W2.box(px, 0, pz, 1.6, 0.2, 4, yaw, '#b8bcc4'); for (const v of [-1, 1]) { const [qx, qz] = rot(px, pz, yaw, 0, v); W2.box(qx, 0.2, qz, 0.6, 1.5, 0.45, yaw, v < 0 ? '#d8341f' : '#f2c43a'); addSolid(qx, qz, 0.35, 0.3, yaw, 1.6); } }
+    const [gx, gz] = rot(x, z, yaw, 7.5, -4); W2.box(gx, 0, gz, 0.3, 5, 0.3, yaw, '#5a5e6a');
+    const t = signTex(48, 64, (g, w, h) => { g.fillStyle = '#d8341f'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 14px monospace'; g.textAlign = 'center'; g.fillText('GAS', w / 2, 16); g.fillStyle = '#1a1422'; g.fillRect(4, 22, w - 8, 38); g.fillStyle = '#ffd35c'; g.font = 'bold 11px monospace'; g.fillText('3.49', w / 2, 38); g.fillText('3.89', w / 2, 54); });
+    for (const v of [0.18, -0.18]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.4), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide })); const [mx, mz] = rot(gx, gz, yaw, 0, v); m.position.set(mx, 5.8, mz); m.rotation.y = yaw; scene.add(m); unlitSigns.push(m.material); }
+    addSolid(gx, gz, 0.2, 0.2, yaw, 5); claim(x, z, 14, 10, yaw); AT.gas = (AT.gas || []).concat([[x, z]]); nGas++;
+  }
+  for (const c of [SPAWN, mid(KEY3), mid(KEY3), mid(KEY2)]) {                          // basketball courts
+    const s = findArea(c.x, c.z, 380, 5, 6, true) || findArea(c.x, c.z, 500, 5, 6, true); if (!s) continue; const yaw = s.yaw;
+    W2.box(s.x, 0, s.z, 10, 0.06, 12, yaw, '#c86a3c'); W2.box(s.x, 0.06, s.z, 8.6, 0.01, 10.6, yaw, '#3f8f86');
+    { const [kx, kz] = rot(s.x, s.z, yaw, 0, 2.2); W2.box(kx, 0.075, kz, 3.6, 0.012, 6, yaw, '#c84a3a'); const [lx, lz] = rot(s.x, s.z, yaw, 0, -0.8); W2.box(lx, 0.08, lz, 3.6, 0.01, 0.12, yaw, '#f2f0ea'); }
+    { const v = 5.6, [hx, hz] = rot(s.x, s.z, yaw, 0, v); W2.box(hx, 0, hz, 0.25, 3.2, 0.25, yaw, '#5a5e6a'); const [bx, bz] = rot(s.x, s.z, yaw, 0, v - 0.4); W2.box(bx, 3.0, bz, 1.8, 1.1, 0.1, yaw, '#f2f0ea'); const [rx, rz] = rot(s.x, s.z, yaw, 0, v - 0.8); W2.box(rx, 2.85, rz, 0.5, 0.06, 0.5, yaw, '#e9473b'); addSolid(hx, hz, 0.2, 0.2, yaw, 3); }
+    for (const u of [-5, 5]) { const [fx, fz] = rot(s.x, s.z, yaw, u, 0); W2.box(fx, 0, fz, 0.06, 2.4, 12, yaw, '#8a8e9a'); }
+    claim(s.x, s.z, 10, 12, yaw); AT.court = (AT.court || []).concat([[s.x, s.z]]); nCourt++;
+  }
+  for (let n = 0; n < 9000 && nBeach < 70; n++) {                                     // beach umbrellas, towels, lifeguard towers on the sand
+    const x = MX0 + R() * MW * MG, z = MZ0 + R() * MH * MG; if (wet(x, z) || mget(x, z) !== 0 || !clearOf(x, z, 2) || onBridge(x, z)) continue;
+    const col = pick(UMB), yaw = R() * 6.28;
+    if (nBeach % 12 === 0) { for (const [u, v] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) { const [px, pz] = rot(x, z, yaw, u, v); W2.box(px, 0, pz, 0.15, 2.4, 0.15, yaw, '#f2f0ea'); }
+      W2.box(x, 2.4, z, 2.0, 1.4, 2.0, yaw, '#d8341f'); W2.box(x, 3.8, z, 2.3, 0.15, 2.3, yaw, '#f2f0ea'); addSolid(x, z, 1, 1, yaw, 3); }       // lifeguard tower
+    else { W2.box(x, 0, z, 0.08, 2.2, 0.08, yaw, '#e8e4dc'); W2.box(x, 2.0, z, 2.2, 0.12, 2.2, yaw, col); W2.box(x, 2.12, z, 1.3, 0.12, 1.3, yaw, '#ffffff');
+      const [tx, tz] = rot(x, z, yaw, 1.4, 0.4); W2.box(tx, 0.01, tz, 0.9, 0.03, 1.9, yaw + 0.3, pick(['#3a8fd0', '#f2c43a', '#ef5f8f', '#38b39a'])); }
+    claim(x, z, 3, 3, yaw, 0); AT.beach = (AT.beach || []).concat([[x, z]]); nBeach++;
+  }
+  window.WORLD2b = { trailers: nTrail, gas: nGas, courts: nCourt, beach: nBeach };
   const wm = W2.mesh(vcMat); wm.castShadow = wm.receiveShadow = true; scene.add(wm);
   window.WORLD2 = { towers: nTow, billboards: nBill, umbrellas: nUmb, roofBits: nRoof, docks: nDock, at: AT };
 }
@@ -7019,7 +7086,7 @@ const GUY_TPL = [
 // The woman and the bigger person are built from the same blank body the way his are (narrower / wider),
 // and every pose is drawn once per body.
 const CAMAX = { r: null, u: null };  // camera axes, filled in once the camera exists (for pixel snapping)
-const FW2 = 32, FH2 = 30, SHEET_COLS = 16, SHEET_ROWS = 14, OX = 4, OY = 4;   // rows 3..9: 16 aim frames per weapon (knife..rifle)
+const CARRY0 = 14, FW2 = 32, FH2 = 30, SHEET_COLS = 16, SHEET_ROWS = 21, OX = 4, OY = 4;   // rows 3..9: 16 aim frames per weapon (knife..rifle)
 function parseOutfit(line) { // "m skin=#c58a5c hair=short:#3a2618 top=print:#3f8f4a:#f2c43a legs=shorts:#cdbb8a shoes=#f2f0ea hat=bucket:#d8cfb4 glasses beard"
   const parts = line.trim().split(/\s+/), o = { body: parts[0] };
   for (const p of parts.slice(1)) { const [k, v] = p.split('='); if (v === undefined) { o[k] = true; continue; } const [a, b, c] = v.split(':'); o[k] = b ? { kind: a, col: b, col2: c } : a; }
@@ -7157,10 +7224,14 @@ const GUN_ART = {
   REVOLVER: ['..mmmmmmm', '.knnnnnnm', '.@v......', '.vv......'],
   SMG: ['..hhhhhh.', 'kkkkkkkkm', 'k.@.k....', '..k.k....', '....k....'],
   SHOTGUN: ['vw.....mmmmmmm', 'vvwkkkkknnnnnm', '....@.wwww....', '....k.........'],
+  SNIPER: ['..........hh....', 'vvv.hhhhhhhhhhhm', 'vvvkkkkkkkkkkkkk', '....@.k.........', '....k...........'],
+  MINIGUN: ['...mmmmmmmmm', 'kkkkmnmnmnmnm', 'kkkkmmmmmmmmm', '..@k.........', '..k..........'],
+  GRENADE: ['.mm', 'k@k', 'khk', '.k.'],
+  RPG: ['.......kk.....', 'mmmmmmmmmmmmrr', 'nnnnnnnnnnnnrr', '...@..k.......', '...k..........'],
   RIFLE: ['........h....', 'vvv.hhhhhhhhm', 'vvvkkkkkkkkkk', '....@.k......', '....k.kk.....', '.......k.....'],
 };
-const GUN_PX = { k: ['Q', 2], '@': ['G', 2], h: ['Q', 3], m: ['M', 3], n: ['M', 2], w: ['X', 3], v: ['X', 2], s: ['Z', 3], t: ['Z', 2] };
-const GUNS = {}; for (const k in GUN_ART) { const A = GUN_ART[k]; let ox = 0, oy = 0; A.forEach((r, y) => { const x = r.indexOf('@'); if (x >= 0) { ox = x; oy = y; } }); GUNS[k] = { A, ox, oy, long: /SHOTGUN|RIFLE|SMG/.test(k) }; }
+const GUN_PX = { r: ['X', 3], k: ['Q', 2], '@': ['G', 2], h: ['Q', 3], m: ['M', 3], n: ['M', 2], w: ['X', 3], v: ['X', 2], s: ['Z', 3], t: ['Z', 2] };
+const GUNS = {}; for (const k in GUN_ART) { const A = GUN_ART[k]; let ox = 0, oy = 0; A.forEach((r, y) => { const x = r.indexOf('@'); if (x >= 0) { ox = x; oy = y; } }); GUNS[k] = { A, ox, oy, long: /SHOTGUN|RIFLE|SMG|SNIPER|MINIGUN|RPG/.test(k) }; }
 // stamp a gun into the frame by sampling its picture backwards (4 sub-samples per pixel so thin barrels stay joined)
 function drawGun(F, ax, ay, ang, gun, fs) {
   let ux = Math.cos(ang), uy = -Math.sin(ang) * 0.8; const l = Math.hypot(ux, uy); ux /= l; uy /= l;
@@ -7250,7 +7321,7 @@ function dressSide(g, o) {
     if (top === 'print' && (c.p === 't' || c.p === 'u') && ((x * 3 + y * 5) % 7 === 0)) c.p = 'P';
   }
 }
-const WPN_ROWS = ['KNIFE', 'BAT', 'PISTOL', 'REVOLVER', 'SMG', 'SHOTGUN', 'RIFLE'];   // sheet rows 3..9
+const WPN_ROWS = ['KNIFE', 'BAT', 'PISTOL', 'REVOLVER', 'SMG', 'SHOTGUN', 'RIFLE', 'SNIPER', 'MINIGUN', 'GRENADE', 'RPG'];   // sheet rows 3..9
 // ---- painting: every part gets 3 shades (lit / kind of lit / shadow) and the outline takes the colour of what it wraps
 const mixc = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 const LIGHT = [255, 246, 224], DARK = [74, 32, 64], INK = [30, 18, 42];
@@ -7286,7 +7357,7 @@ function paintSheet(o) {
       if (Math.abs(c) > 0.42) { const left = c < 0, F = personGrid(o, 2, 'idle', left ? Math.PI - ang : ang); if (left) F.forEach(r => r.reverse()); put(F, a * FW2, (3 + k) * FH2); }
       else put(personGrid(o, s > 0 ? 1 : 0, 'idle', ang), a * FW2, (3 + k) * FH2); } });
   // rows 10..13: walking around holding each weapon (idle / step / other step for the 3 views)
-  WPN_ROWS.forEach((wn, k) => { for (let d = 0; d < 3; d++) ['idle', 'w1', 'w3'].forEach((p, f) => { const n = k * 9 + d * 3 + f; put(personGrid(o, d, p, undefined, wn), (n % 16) * FW2, (10 + (n / 16 | 0)) * FH2); }); });
+  WPN_ROWS.forEach((wn, k) => { for (let d = 0; d < 3; d++) ['idle', 'w1', 'w3'].forEach((p, f) => { const n = k * 9 + d * 3 + f; put(personGrid(o, d, p, undefined, wn), (n % 16) * FW2, (CARRY0 + (n / 16 | 0)) * FH2); }); });
   delete o._gun;
   cx.putImageData(img, 0, 0);
   // lying down = the idle front frame turned 90 degrees, stored in column 7
@@ -7396,10 +7467,10 @@ class Ped {
     // holding a weapon but not aiming: use the carry frames so the gun is always in his hand
     const w = this.wpn !== undefined ? this.wpn : this.cop ? 3 : 0;
     if (w > 0 && row < 3 && (col <= 5) && this.state !== 'down' && this.state !== 'cower' && !(this.punchT > 0)) {
-      const f = col === 1 || col === 4 ? 1 : col === 3 || col === 5 ? 2 : 0, n = (w - 1) * 9 + row * 3 + f; col = n % 16; row = 10 + (n / 16 | 0);
+      const f = col === 1 || col === 4 ? 1 : col === 3 || col === 5 ? 2 : 0, n = (w - 1) * 9 + row * 3 + f; col = n % 16; row = CARRY0 + (n / 16 | 0);
     }
     // sprites ignore a negative scale, so mirror by flipping the texture window instead
-    const fl = this.flip && (row < 3 || (row >= 10 && ((col + ((row - 10) * 16)) % 9) / 3 >= 2)) && this.state !== 'down';
+    const fl = this.flip && (row < 3 || (row >= CARRY0 && ((col + ((row - CARRY0) * 16)) % 9) / 3 >= 2)) && this.state !== 'down';
     this.tex.repeat.x = (fl ? -1 : 1) / SHEET_COLS; this.tex.offset.set((fl ? col + 1 : col) / SHEET_COLS, 1 - (row + 1) / SHEET_ROWS);
     this.spr.scale.x = FW2 * UPX;
     this.spr.position.copy(this.pos);
@@ -7457,7 +7528,7 @@ const doorNodes = [];
 const nearestWalk = (x, z) => { let best = null, bd = 1e9; for (const n of walkNodes) { const d = (n.x - x) ** 2 + (n.z - z) ** 2; if (d < bd) { bd = d; best = n; } } return best; };
 
 // ---- player state, money, weapons
-const pl = { health: 100, money: 0, wanted: 0, pts: 0, lostSight: 0, weapon: 0, ammo: [Infinity, Infinity, Infinity, 120, 48, 300, 40, 180], fireT: 0, dead: 0, busted: 0, hitMark: 0 };
+const pl = { health: 100, money: 0, wanted: 0, pts: 0, lostSight: 0, weapon: 0, ammo: [Infinity, Infinity, Infinity, 120, 48, 300, 40, 180, 20, 500, 8, 5], fireT: 0, dead: 0, busted: 0, hitMark: 0 };
 // his weapon cards: knife, bat, pistol, revolver, SMG, shotgun, rifle (plus fists)
 const WEAPONS = [
   { name: 'FISTS', melee: true, rate: 0.45, dmg: 35, reach: 1.4, knock: 3 },
@@ -7468,16 +7539,22 @@ const WEAPONS = [
   { name: 'SMG', dmg: 16, rate: 0.085, spread: 0.08, range: 30, pellets: 1, shake: 0.12 },
   { name: 'SHOTGUN', dmg: 13, rate: 0.85, spread: 0.22, range: 17, pellets: 8, shake: 0.4 },
   { name: 'RIFLE', dmg: 30, rate: 0.12, spread: 0.035, range: 48, pellets: 1, shake: 0.18 },
+  { name: 'SNIPER', dmg: 160, rate: 1.3, spread: 0.002, range: 85, pellets: 1, shake: 0.5 },
+  { name: 'MINIGUN', dmg: 14, rate: 0.045, spread: 0.11, range: 36, pellets: 1, shake: 0.2 },
+  { name: 'GRENADE', dmg: 0, rate: 0.9, spread: 0, range: 20, pellets: 1, shake: 0.1, proj: 'grenade' },
+  { name: 'RPG', dmg: 0, rate: 1.6, spread: 0, range: 75, pellets: 1, shake: 0.5, proj: 'rocket' },
 ];
 const STAR_PTS = [0, 12, 45, 100, 180, 300, 460];
 function crime(points, x, z) {
   // only counts if someone saw it
-  const seen = peds.some(p => !p.dead && p.state !== 'down' && !(p.inside > 0) && Math.hypot(p.pos.x - x, p.pos.z - z) < (p.cop ? 45 : 22)) || cops.some(c => Math.hypot(c.pos.x - x, c.pos.z - z) < 50);
-  if (!seen) return;
-  pl.pts += points; pl.lostSight = 0;
-  let s = 0; while (s < 6 && pl.pts >= STAR_PTS[s + 1]) s++;
-  if (s > pl.wanted) { pl.wanted = s; }
-  scare(x, z, 30);
+  // a cop who can see it reacts right away; otherwise a civilian has to phone it in (and can be stopped)
+  const copSaw = cops.some(cp => !cp.dead && copSees(cp.inCar ? cp.car.pos : cp.pos, { x, z }, 50));
+  if (copSaw || pl.wanted > 0) { addHeat(points, x, z); if (copSaw) heatSpotted(playerPos()); return; }
+  let w = null, wd = 22;
+  for (const p of peds) { if (p.cop || p.dead || p.state === 'down' || p.inside > 0 || p.gone) continue; const d = Math.hypot(p.pos.x - x, p.pos.z - z); if (d < wd && sightClear(p.pos.x, p.pos.z, x, z)) { wd = d; w = p; } }
+  if (!w) return;
+  if (points >= 60) { addHeat(points, x, z); return; }       // something huge (a big explosion) gets reported instantly
+  startCall(w, points, x, z); scare(x, z, 30);
 }
 function scare(x, z, r) { for (const p of peds) if (!p.cop && !p.dead && Math.hypot(p.pos.x - x, p.pos.z - z) < r && p.state !== 'down' && p.state !== 'cower') { const close = Math.hypot(p.pos.x - x, p.pos.z - z) < Math.min(8, r * 0.5); if (close && p.state !== 'flee' && R() < 0.45) { p.state = 'cower'; p.t = 2 + R() * 2.5; } else { p.state = 'flee'; p.t = 6 + R() * 4; } p.from = { x, z }; } }
 function playerPos() { return ride() ? ride().pos : driving ? driving.pos : jason.pos; }
@@ -7557,6 +7634,7 @@ function aimDir() {
   const f = jason.lastMove || new V3(0, 0, 1); return f.clone().normalize();
 }
 function shoot(from, dir, w, byPlayer, shooter) {
+  if (w.proj) return launchProj(from, dir, w, byPlayer);
   sfx(w.name, from, byPlayer ? 0.9 : 0.8);
   for (let k = 0; k < w.pellets; k++) {
     const a = (R() - 0.5) * 2 * w.spread, c = Math.cos(a), s = Math.sin(a);
@@ -7629,23 +7707,23 @@ function updCops(dt) {
     if (cop.inCar) {
       cop.pos.copy(c.pos);
       // drive straight at the player, brake when close
-      const f = c.dirW(T.a.set(0, 0, 1), T.a), dx = pp.x - c.pos.x, dz = pp.z - c.pos.z, ang = Math.atan2(f.x * dz - f.z * dx, f.x * dx + f.z * dz);
+      const tg = copTarget(cop, pp), f = c.dirW(T.a.set(0, 0, 1), T.a), dx = tg.x - c.pos.x, dz = tg.z - c.pos.z, ang = Math.atan2(f.x * dz - f.z * dx, f.x * dx + f.z * dz);
       c.inSteer = Math.max(-1, Math.min(1, ang * 2)); const dist = Math.hypot(dx, dz);
       const target = pl.wanted === 0 ? 0 : dist > 30 ? 26 : dist > 14 ? 10 : 0;
       c.thr = c.vlong < target ? 1 : 0; c.brk = c.vlong > target + 2 ? 1 : 0; c.hb = 0;
       if (c.speed < 1 && dist < 16 && pl.wanted > 0) { cop.inCar = false; cop.setVisible(true); if (window.doorPop) doorPop(c); const l = c.dirW(T.b.set(1, 0, 0), T.b); cop.pos.set(c.pos.x + l.x * 1.6, 0, c.pos.z + l.z * 1.6); c.hb = 1; c.thr = 0; }
       if (c.dead) { cop.inCar = false; cop.dead = true; cop.setVisible(true); cop.knock(0, 2, 0, 999); }
       if (pl.wanted === 0 && dist > 120) { cop.remove(); scene.remove(c.mesh); c.asleep = true; c.pos.set(0, -50, 0); }
-      if (dist < 45) seen = true;
+      if (copSees(c.pos, pp, 42)) seen = true;
       continue;
     }
     if (cop.dead || cop.state === 'down' || cop.air) { cop.update(dt, null, false); continue; }
-    if (d < 40) seen = true;
+    if (copSees(cop.pos, pp, 32)) seen = true;
     // on foot
-    const dx = pp.x - cop.pos.x, dz = pp.z - cop.pos.z, l = Math.hypot(dx, dz) || 1;
+    const tg2 = copTarget(cop, pp), dx = tg2.x - cop.pos.x, dz = tg2.z - cop.pos.z, l = Math.hypot(dx, dz) || 1;
     cop.aim = null;
     if (pl.wanted === 0) { cop.update(dt, new V3(), false); continue; }
-    if (pl.wanted >= 2 && d < 22) {
+    if (pl.wanted >= 2 && d < 22 && HEAT.mode === 'chase' && copSees(cop.pos, pp, 24)) {
       // less grace with more stars: shoot
       cop.aim = new V3(dx / l, 0, dz / l); cop.fireT -= dt;
       cop.wpn = pl.wanted >= 4 ? 5 : 3;
@@ -7660,8 +7738,8 @@ function updCops(dt) {
   }
   // lose them: out of sight long enough and the stars blink and drop (never at six stars)
   if (pl.wanted > 0) {
-    if (seen) pl.lostSight = 0; else pl.lostSight += dt;
-    if (pl.wanted < 6 && pl.lostSight > 14) { pl.wanted = 0; pl.pts = 0; pl.lostSight = 0; banner('LOST THEM'); }
+    if (seen) { pl.lostSight = 0; heatSpotted(pp); } else heatLost(dt, pp);
+    if (pl.wanted < 6 && pl.lostSight > heatLoseTime()) { HEAT.mode = 'none'; pl.wanted = 0; pl.pts = 0; pl.lostSight = 0; banner('LOST THEM'); }
   }
 }
 // his end screens: the world drains to black & white, a big word, then "Press E to continue"
@@ -7985,8 +8063,8 @@ window.MISSION = MISSION; window.PLANE = plane;
 // ---------------------------------------------------------------- THINGS TO BUY (his part-2 wishlist)
 // Ammo Hut (guns + ammo), Threadz (clothes, using his one-line outfit system), diners (food heals).
 // Money comes from missions, cash dropped by people you take down, and robberies.
-const WPN_PRICE = { KNIFE: 60, BAT: 45, PISTOL: 250, REVOLVER: 480, SMG: 950, SHOTGUN: 720, RIFLE: 1600 };
-const AMMO_PACK = { PISTOL: [36, 40], REVOLVER: [18, 55], SMG: [90, 80], SHOTGUN: [16, 70], RIFLE: [60, 120] };
+const WPN_PRICE = { KNIFE: 60, BAT: 45, PISTOL: 250, REVOLVER: 480, SMG: 950, SHOTGUN: 720, RIFLE: 1600, SNIPER: 2400, MINIGUN: 6500, GRENADE: 350, RPG: 5000 };
+const AMMO_PACK = { PISTOL: [36, 40], REVOLVER: [18, 55], SMG: [90, 80], SHOTGUN: [16, 70], RIFLE: [60, 120], SNIPER: [10, 150], MINIGUN: [250, 300], GRENADE: [5, 200], RPG: [3, 400] };
 pl.owned = WEAPONS.map((w, i) => window.TEST_BUILD || w.name === 'FISTS' || w.name === 'PISTOL' ? 1 : 0);
 if (!window.TEST_BUILD) { pl.ammo[WEAPONS.findIndex(w => w.name === 'PISTOL')] = 24; pl.money = Math.max(pl.money, 150); }
 function ownWeapon(i) { return !!pl.owned[i]; }
@@ -8006,7 +8084,7 @@ function wearLine(line) {
 }
 // ---- save / load (money, weapons, ammo, clothes)
 function saveShop() { try { const s = JSON.parse(localStorage.getItem('retroGTA') || '{}'); s.money = pl.money; s.owned = pl.owned; s.ammo = pl.ammo.map(a => a === Infinity ? -1 : a); s.look = jasonLine; localStorage.setItem('retroGTA', JSON.stringify(s)); } catch (e) { } }
-function initShops() { try { const s = JSON.parse(localStorage.getItem('retroGTA') || '{}'); if (!window.TEST_BUILD) { if (s.owned) pl.owned = s.owned; if (s.ammo) pl.ammo = s.ammo.map(a => a < 0 ? Infinity : a); } if (s.look) wearLine(s.look); } catch (e) { } }
+function initShops() { try { const s = JSON.parse(localStorage.getItem('retroGTA') || '{}'); if (!window.TEST_BUILD) { if (s.owned) pl.owned = WEAPONS.map((w, i) => s.owned[i] !== undefined ? s.owned[i] : pl.owned[i]); if (s.ammo) pl.ammo = WEAPONS.map((w, i) => s.ammo[i] === undefined || s.ammo[i] === null ? pl.ammo[i] : s.ammo[i] < 0 ? Infinity : s.ammo[i]); } if (s.look) wearLine(s.look); } catch (e) { } }
 
 // ---- shops on the map
 const SHOP_KIND = { GUNS: { title: 'AMMO HUT', icon: 'gun', col: '#e9473b' }, CLOTHES: { title: 'THREADZ', icon: 'shirt', col: '#e06aa8' }, DINER: { title: 'DINER', icon: 'food', col: '#ef5f8f' }, TACOS: { title: 'TACOS', icon: 'food', col: '#f2c43a' }, GAS: { title: 'GAS &amp; SNACKS', icon: 'food', col: '#e9473b' } };
@@ -8365,7 +8443,7 @@ window.HOSPITAL = HOSPITAL; window.STUNT = STUNT;
 // Tabs: PLAYER · WEAPONS · WANTED · CARS · WORLD. Toggles light up green. Nothing here is saved.
 const CHEAT = { god: false, ammo: false, never: false, fastRun: false, boost: false, stopTime: false, calm: false, open: false, tab: 'PLAYER' };
 window.CHEAT = CHEAT;
-const CAR_NAMES = { pickup: "JASON'S UTE", compact: 'COMPACT', sedan: 'OLD SEDAN', work: 'WORK TRUCK', van: 'VAN', offroad: 'OFF-ROADER', tow: 'TOW TRUCK', firetruck: 'FIRE TRUCK', bus: 'BUS', limo: 'LIMO', muscle: 'CLASSIC MUSCLE', hyper: 'HYPERCAR', taxi: 'TAXI', police: 'POLICE', ambulance: 'AMBULANCE', garbage: 'GARBAGE TRUCK' };
+const CAR_NAMES = { pickup: "JASON'S UTE", compact: 'COMPACT', sedan: 'OLD SEDAN', work: 'WORK TRUCK', van: 'VAN', offroad: 'OFF-ROADER', tow: 'TOW TRUCK', firetruck: 'FIRE TRUCK', bus: 'BUS', limo: 'LIMO', muscle: 'CLASSIC MUSCLE', hyper: 'HYPERCAR', taxi: 'TAXI', police: 'POLICE', ambulance: 'AMBULANCE', garbage: 'GARBAGE TRUCK', wagon: 'STATION WAGON', coupe: 'SPORT COUPE', convertible: 'CONVERTIBLE', lowrider: 'LOWRIDER', buggy: 'BEACH BUGGY', golfcart: 'GOLF CART', boxtruck: 'BOX TRUCK', monster: 'MONSTER TRUCK' };
 let lookI = 0;
 function cheatSay(t) { banner(t); }
 function cheatHere() { return driving ? driving.pos : jason.pos; }
@@ -8618,9 +8696,140 @@ function fallTip(p) {
   if (p.spr.material.rotation) { p.spr.material.rotation = 0; if (p.sil) p.sil.material.rotation = 0; } return false;
 }
 
+// ---------------------------------------------------------------- THROWN + FIRED EXPLOSIVES (grenade, RPG)
+const PROJ = [];
+// a fireball at any point, same look and push as a car going up (smaller)
+function blastAt(p, power, byPlayer) {
+  for (let i = 0; i < 10; i++) { const a = R() * 6.283, r = R() * 1.6 * power;
+    fxParts.push({ x: p.x + Math.cos(a) * r, y: 0.6 + R() * 1.6, z: p.z + Math.sin(a) * r, vx: Math.cos(a) * r * 1.4, vz: Math.sin(a) * r * 1.4, vy: 1.3 + R(), kind: 'ball', size: (1.5 + R() * 0.8) * power, t: 0.55, life: 0.55, f: i % 3 }); }
+  shake = Math.max(shake, 0.6 * power); sfx('boom', p, 1.2);
+  const RB = 8 * power;
+  for (const b of bodies) {
+    const d = Math.hypot(b.pos.x - p.x, b.pos.z - p.z); if (d > RB) continue; if (b.asleep) wake(b);
+    const k = (RB - d) / RB, dir = b.pos.clone().sub(p).setY(0).normalize();
+    b.v.addScaledVector(dir, k * 8 * Math.min(1, 3000 / b.m * 0.6)); b.v.y += k * 5 * Math.min(1, 3000 / b.m);
+    if (b.isCar) { const dx = p.x - b.pos.x, dz = p.z - b.pos.z, E = b.R.elements; b.lastHitLx = dx * E[0] + dz * E[2]; b.lastHitLz = dx * E[6] + dz * E[8]; damageCar(b, k * 900 * power + (d < 4 ? 400 : 0)); hitPanels(b, k * 220); }
+  }
+  for (const q of peds.concat(driving ? [] : [jason])) {
+    const d = Math.hypot(q.pos.x - p.x, q.pos.z - p.z); if (d > RB || q.inside > 0) continue;
+    const k = (RB - d) / RB, dx = (q.pos.x - p.x) / (d || 1), dz = (q.pos.z - p.z) / (d || 1);
+    if (q === jason) { if (!(window.CHEAT && CHEAT.god)) pl.health -= k * 60; jason.knock(dx * 8 * k + dx * 2, 4 + 4 * k, dz * 8 * k + dz * 2, 0); }
+    else { q.knock(dx * 10 * k + dx * 2, 4 + 5 * k, dz * 10 * k + dz * 2, k * 160); if (byPlayer) crime(q.cop ? 40 : 15, q.pos.x, q.pos.z); }
+  }
+  if (byPlayer && typeof HELI !== 'undefined' && HELI.state !== 'none' && HELI.hp > 0 && Math.hypot(HELI.pos.x - p.x, HELI.pos.z - p.z) < RB) damageHeli(400 * power);
+  if (byPlayer) crime(20, p.x, p.z);
+  scare(p.x, p.z, 35);
+}
+function launchProj(from, dir, w, byPlayer) {
+  const rocket = w.proj === 'rocket';
+  const m = rocket ? new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.7), mat('#6c707c')) : new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), mat('#3a4a2a'));
+  const p = new V3(from.x + dir.x * 0.9, rocket ? 1.05 : 1.3, from.z + dir.z * 0.9);
+  m.position.copy(p); m.rotation.y = Math.atan2(dir.x, dir.z); scene.add(m);
+  PROJ.push({ m, p, v: rocket ? new V3(dir.x * 34, 0, dir.z * 34) : new V3(dir.x * 13, 6.5, dir.z * 13), rocket, t: 0, by: byPlayer, w });
+  emit(new V3(from.x + dir.x * 1.05, 1.0, from.z + dir.z * 1.05), 'muzzle', rocket ? 0.9 : 0.3, 0, 0.07);
+  if (byPlayer) { shake = Math.max(shake, w.shake); scare(from.x, from.z, 25); }
+}
+function updProj(dt) {
+  for (let i = PROJ.length - 1; i >= 0; i--) {
+    const q = PROJ[i]; q.t += dt; let boom = false;
+    if (q.rocket) {
+      q.p.addScaledVector(q.v, dt); if (R() < 0.8) emit(q.p.clone(), 'grey', 0.45, 0.3, 0.6);
+      if (q.t > 2.2) boom = true;
+      for (const c of cars) if (!boom && c !== driving && Math.hypot(c.pos.x - q.p.x, c.pos.z - q.p.z) < Math.max(c.s.wid, 2)) boom = true;
+      for (const pd of peds) if (!boom && !pd.dead && Math.hypot(pd.pos.x - q.p.x, pd.pos.z - q.p.z) < 0.7) boom = true;
+      if (!boom && solidsAt(q.p.x, q.p.z).some(o => solidPen(o, q.p.x, 0.2, q.p.z, 0, null) > 0)) boom = true;
+    } else {
+      q.v.y -= 20 * dt; q.p.addScaledVector(q.v, dt); q.m.rotation.x += dt * 9;
+      const gy = heightAt(q.p.x, q.p.z) + 0.11;
+      if (q.p.y < gy) { q.p.y = gy; q.v.y = Math.abs(q.v.y) * 0.35; q.v.x *= 0.6; q.v.z *= 0.6; }
+      if (solidsAt(q.p.x, q.p.z).some(o => solidPen(o, q.p.x, 0.2, q.p.z, 0, null) > 0)) { q.v.x *= -0.4; q.v.z *= -0.4; q.p.addScaledVector(q.v, dt * 2); }
+      if (q.t > 1.7) boom = true;
+    }
+    q.m.position.copy(q.p);
+    if (boom) { scene.remove(q.m); PROJ.splice(i, 1); blastAt(q.p, q.rocket ? 1.1 : 0.9, q.by); }
+  }
+}
+
+// ---------------------------------------------------------------- GTA 6-STYLE HEAT: line of sight, search zones, witnesses
+// Cops only know where you are if one of them can SEE you (range + no building in the way).
+// Lose them and they search a zone around your last known spot (red/blue circle on the minimap and map).
+// Get out of the zone and stay unseen to lose the stars; hiding inside it takes much longer.
+// Civilians who see a crime pull out a phone and call it in - stop them in time (or scare them) and nobody comes.
+var HEAT = { mode: 'none', x: 0, z: 0, r: 0 };
+// can someone at (x,z) see the player? walls of real buildings block it, trees and poles don't
+function sightClear(x0, z0, x1, z1) {
+  const d = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(d / 1.5);
+  for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n;
+    for (const o of solidsAt(x, z)) { if ((o.hx < 1.2 && o.hz < 1.2) || o.y1 < 1.6) continue; if (solidPen(o, x, 1.2, z, 0, null) > 0) return false; } }
+  return true;
+}
+function copSees(from, pp, range) { return Math.hypot(from.x - pp.x, from.z - pp.z) < range && sightClear(from.x, from.z, pp.x, pp.z); }
+// where a cop drives/walks to: you if spotted, otherwise a random point inside the search zone
+function copTarget(cop, pp) {
+  if (HEAT.mode !== 'search' || pl.wanted === 0) return pp;
+  if (!cop.sp || Math.hypot(cop.sp.x - cop.pos.x, cop.sp.z - cop.pos.z) < 7 || (cop.spT = (cop.spT || 0) - 1 / 60) < 0) {
+    const a = R() * 6.283, r = Math.sqrt(R()) * HEAT.r * 0.85; cop.sp = { x: HEAT.x + Math.cos(a) * r, z: HEAT.z + Math.sin(a) * r }; cop.spT = 8 + R() * 6; }
+  return cop.sp;
+}
+function heatSpotted(pp) { HEAT.mode = 'chase'; HEAT.x = pp.x; HEAT.z = pp.z; HEAT.r = 28 + pl.wanted * 10; }
+function heatLost(dt, pp) {
+  if (pl.wanted === 0) { HEAT.mode = 'none'; return; }
+  if (HEAT.mode !== 'search') { HEAT.mode = 'search'; for (const c of cops) c.sp = null; }
+  HEAT.r = Math.min(HEAT.r + dt * 1.2, 55 + pl.wanted * 18);
+  const inside = Math.hypot(pp.x - HEAT.x, pp.z - HEAT.z) < HEAT.r;
+  pl.lostSight += dt * (inside ? 0.3 : 1);
+}
+const heatLoseTime = () => 6 + pl.wanted * 2.5;
+// ---- witnesses
+const PHONE_TEX = (() => { const cv = document.createElement('canvas'); cv.width = 12; cv.height = 16; const g = cv.getContext('2d');
+  g.fillStyle = '#1a1422'; g.fillRect(2, 0, 9, 16); g.fillStyle = '#ffffff'; g.fillRect(3, 1, 7, 14); g.fillStyle = '#e9473b'; g.fillRect(4, 3, 5, 6); g.fillStyle = '#ffffff'; g.fillRect(6, 4, 1, 3); g.fillRect(6, 8, 1, 1); g.fillStyle = '#2b2a33'; g.fillRect(5, 11, 3, 2);
+  const t = new THREE.CanvasTexture(cv); t.magFilter = t.minFilter = THREE.NearestFilter; return t; })();
+function startCall(w, points, x, z) {
+  if (w.call) { w.call.pts += points; return; }
+  w.call = { t: 3.5 + R(), pts: points, x, z };
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: PHONE_TEX, depthTest: false })); s.scale.set(0.6, 0.8, 1); s.renderOrder = 999; scene.add(s); w.call.icon = s;
+  if (!startCall.told) { startCall.told = true; banner('A WITNESS IS CALLING THE COPS'); }
+}
+function endCall(w) { if (w.call && w.call.icon) scene.remove(w.call.icon); w.call = null; }
+function updCalls(dt) {
+  for (const p of peds) {
+    if (!p.call) continue;
+    if (p.dead || p.gone || p.state === 'down' || p.inside > 0) { endCall(p); continue; }
+    // pointing a gun at the caller makes them drop the phone and put their hands up
+    if (jason.aim && !driving && pl.weapon >= 3) { const dx = p.pos.x - jason.pos.x, dz = p.pos.z - jason.pos.z, d = Math.hypot(dx, dz); if (d < 12 && (dx * jason.aim.x + dz * jason.aim.z) / (d || 1) > 0.9) { endCall(p); p.state = 'cower'; banner('CALL STOPPED'); continue; } }
+    p.call.icon.position.set(p.pos.x, p.pos.y + 2.4 + Math.sin(performance.now() / 120) * 0.05, p.pos.z);
+    p.call.t -= dt;
+    if (p.call.t <= 0) { const c = p.call; endCall(p); addHeat(Math.max(c.pts, STAR_PTS[1] - pl.pts), c.x, c.z); if (pl.wanted > 0) { HEAT.mode = 'search'; HEAT.x = c.x; HEAT.z = c.z; HEAT.r = 35 + pl.wanted * 10; } banner('COPS HAVE BEEN CALLED'); }
+  }
+}
+function addHeat(points, x, z) {
+  pl.pts += points; pl.lostSight = 0;
+  let s = 0; while (s < 6 && pl.pts >= STAR_PTS[s + 1]) s++;
+  if (s > pl.wanted) pl.wanted = s;
+  scare(x, z, 30);
+}
+// HUD line under the stars
+const heatEl = document.createElement('div'); heatEl.id = 'heat'; heatEl.className = 'pix'; document.body.appendChild(heatEl);
+{ const st = document.createElement('style'); st.textContent = '#heat{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(96px + env(safe-area-inset-top));font-size:9px;letter-spacing:1px;text-align:right;pointer-events:none}#heat.chase{color:#ff6a5a}#heat.search{color:#8fb4ff}#heat.call{color:#fff}'; document.head.appendChild(st); }
+function updHeatHud() {
+  const calling = peds.some(p => p.call);
+  let t = '', c = '';
+  if (pl.wanted > 0 && HEAT.mode === 'chase') { t = 'SPOTTED'; c = 'chase'; }
+  else if (pl.wanted > 0 && HEAT.mode === 'search') { const inside = Math.hypot(playerPos().x - HEAT.x, playerPos().z - HEAT.z) < HEAT.r; t = pl.wanted >= 6 ? 'THEY WILL NOT STOP' : inside ? 'COPS SEARCHING · LEAVE THE ZONE' : 'HIDING · ' + Math.max(0, Math.ceil(heatLoseTime() - pl.lostSight)) + 's'; c = 'search'; }
+  else if (calling) { t = '☎ WITNESS CALLING'; c = 'call'; }
+  if (heatEl.textContent !== t) heatEl.textContent = t; heatEl.className = 'pix ' + c;
+}
+// map drawing (minimap uses world-to-pixel scale k = 1/MG, big map passes its own)
+function drawHeatZone(g, cx, cy, rad) {
+  if (pl.wanted === 0 || HEAT.mode === 'none') return;
+  const blink = Math.floor(performance.now() / 300) % 2;
+  g.save(); g.globalAlpha = HEAT.mode === 'chase' ? 0.22 : 0.3; g.fillStyle = blink ? '#e9473b' : '#3a6fd6'; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 0.9; g.lineWidth = 1.2; g.strokeStyle = blink ? '#ff8a7a' : '#8fb4ff'; g.stroke(); g.restore();
+}
+
 // ---------------------------------------------------------------- WEAPON ICONS + WHEEL (GTA-style radial)
 // Icons come from the same pixel pictures Jason holds in his hand (GUN_ART), so menu and world match.
-const ICON_COL = { k: '#d6dae4', '@': '#d6dae4', h: '#ffffff', m: '#b4bccb', n: '#7f8798', w: '#d39a5c', v: '#8f6a48', s: '#f2f6fa', t: '#aab3c2' };
+const ICON_COL = { r: '#d8341f', k: '#d6dae4', '@': '#d6dae4', h: '#ffffff', m: '#b4bccb', n: '#7f8798', w: '#d39a5c', v: '#8f6a48', s: '#f2f6fa', t: '#aab3c2' };
 const FIST_ART = ['.hh.hh.hh.', 'hssdssdssd', 'hssdssdssd', 'hsssssssd.', 'hsssssssd.', '.ssssssd..', '..dddddd..'];
 const MENU_ART = { KNIFE: ['............ss.', '.......sssssssss', 'vvvvvkssssssss.', 'vvvvvktttttt...'], BAT: ['...........wwwww.', 'vv.....wwwwwwwwwv', 'vvvwwwwwwwwwwwwwv', '...........vvvvv.'] };
 const FIST_COL = { h: '#f4c898', s: '#dc9c6c', d: '#a86a40' };
@@ -8646,8 +8855,8 @@ function wheelDraw() {
     c.fillStyle = on ? '#ef5f8f' : own ? '#241a30e8' : '#151019c8'; c.fill();
     c.lineWidth = 2; c.strokeStyle = on ? '#ffd0e0' : cur ? '#ffd35c' : '#000'; c.stroke();
     const am = -Math.PI / 2 + i * Math.PI * 2 / WN, rm = (R0 + R1) / 2 + 4, x = Math.round(WR + Math.cos(am) * rm), y = Math.round(WR + Math.sin(am) * rm);
-    c.globalAlpha = own ? 1 : 0.28; c.drawImage(iconCv[i], x - 22, y - 13); c.globalAlpha = 1;
-    if (own && !WEAPONS[i].melee) { c.font = '8px monospace'; c.textAlign = 'center'; c.fillStyle = on ? '#fff' : '#c9c2d6'; const am2 = pl.ammo[i] === Infinity ? '∞' : String(pl.ammo[i]); c.fillText(am2, x, y + 21); }
+    c.globalAlpha = own ? 1 : 0.28; if (WN > 8) c.drawImage(iconCv[i], x - 17, y - 10, 34, 20); else c.drawImage(iconCv[i], x - 22, y - 13); c.globalAlpha = 1;
+    if (own && !WEAPONS[i].melee) { c.font = '8px monospace'; c.textAlign = 'center'; c.fillStyle = on ? '#fff' : '#c9c2d6'; const am2 = pl.ammo[i] === Infinity ? '∞' : String(pl.ammo[i]); c.fillText(am2, x, y + (WN > 8 ? 17 : 21)); }
   }
   // centre disc
   c.beginPath(); c.arc(WR, WR, R0, 0, Math.PI * 2); c.fillStyle = '#120d18f0'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#ffd35c'; c.stroke();
@@ -9000,6 +9209,7 @@ function drawBigMap() {
   g.drawImage(base, ox, oz, base.width * s, base.height * s);
   const X = x => ox + (x - MX0) / MG * s, Z = z => oz + (z - MZ0) / MG * s;
   drawRoute(g, X, Z, 2, routeCol());
+  drawHeatZone(g, X(HEAT.x), Z(HEAT.z), Math.max(7, HEAT.r / MG * s));
   const icon = (x, z, col, r = 2.5) => { g.fillStyle = '#1a1422'; g.fillRect(X(x) - r - 1, Z(z) - r - 1, r * 2 + 2, r * 2 + 2); g.fillStyle = col; g.fillRect(X(x) - r, Z(z) - r, r * 2, r * 2); };
   for (const sh of SHOPS) icon(sh.x, sh.z, sh.col);
   for (const st of STORES) if (st.cool <= 0) icon(st.x, st.z, '#6ccf6c', 1.5);
@@ -9188,7 +9398,7 @@ addEventListener('keyup', e => { if (e.code === 'KeyQ' && wheelOpen) closeWheel(
 addEventListener('mousemove', e => { if (!wheelOpen) return; const dx = e.clientX - innerWidth / 2, dy = e.clientY - innerHeight / 2; if (dx * dx + dy * dy < 900) return; let a = Math.atan2(dy, dx) + Math.PI / 2; a = (a + Math.PI * 2 + Math.PI / WEAPONS.length) % (Math.PI * 2); setSel(Math.floor(a / (Math.PI * 2 / WEAPONS.length))); });
 function nextWeapon() { cycleWeapon(1); }
 function resetCar() { const c = driving; if (!c) return; const yaw = Math.atan2(c.dirW(T.a.set(0, 0, 1), T.a).x, T.a.z); c.place(c.pos.x, heightAt(c.pos.x, c.pos.z) + c.comY + 0.6, c.pos.z, yaw); }
-const LINEUP = ['pickup', 'compact', 'sedan', 'work', 'van', 'offroad', 'tow', 'firetruck', 'bus', 'limo', 'muscle', 'hyper', 'taxi', 'police', 'ambulance', 'garbage'];
+const LINEUP = ['pickup', 'compact', 'sedan', 'wagon', 'coupe', 'convertible', 'lowrider', 'work', 'van', 'boxtruck', 'offroad', 'buggy', 'monster', 'golfcart', 'tow', 'firetruck', 'bus', 'limo', 'muscle', 'hyper', 'taxi', 'police', 'ambulance', 'garbage'];
 let lineupI = 0;
 const cycled = [];
 function cycleCar() { // spawn the next car in his lineup next to you and jump in
@@ -9246,7 +9456,8 @@ function drawMini() {
   mini.rotate(Math.atan2(camFwd.x, -camFwd.z));
   mini.drawImage(miniBase, -(p.x - MX0) / MG, -(p.z - MZ0) / MG);
   const dot = (x, z, col, r) => { mini.fillStyle = col; mini.fillRect((x - p.x) / MG - r, (z - p.z) / MG - r, r * 2, r * 2); };
-  miniGPS(mini, p); shopBlips(dot);
+  miniGPS(mini, p); shopBlips(dot); drawHeatZone(mini, (HEAT.x - p.x) / MG, (HEAT.z - p.z) / MG, HEAT.r / MG);
+  for (const q of peds) if (q.call) dot(q.pos.x, q.pos.z, Math.floor(performance.now() / 200) % 2 ? '#ffffff' : '#ffd35c', 2);
   for (const c of cops) dot(c.pos.x, c.pos.z, Math.floor(performance.now() / 250) % 2 ? '#e9473b' : '#3a6fd6', 2.5);
   if (window.MISSION && MISSION.blip) { let bx = (MISSION.blip.x - p.x) / MG, bz = (MISSION.blip.z - p.z) / MG; const lim = S / 2 / k - 4, m = Math.max(Math.abs(bx), Math.abs(bz)) > lim ? lim / Math.hypot(bx, bz) * 1.0 : 1; if (m < 1) { bx *= m * 1.05; bz *= m * 1.05; } mini.fillStyle = '#1a1422'; mini.fillRect(bx - 4, bz - 4, 8, 8); mini.fillStyle = '#ffd35c'; mini.fillRect(bx - 3, bz - 3, 6, 6); }
   mini.restore();
@@ -9364,7 +9575,7 @@ function frame(now) {
   updDoorAnim(dt); const dm = doorMove();
   if (ride()) { } else if (!driving && !pl.dead && !pl.busted) { jason.update(dt, jason.state === 'down' || shopOpen ? null : dm || (DOOR ? new V3() : move), keys.ShiftLeft || touch.gas || pad.run > 0.5); if (move.lengthSq() > 0.01) jason.lastMove = move.clone(); }
   else if (!driving) jason.update(dt, null, false);
-  updPeds(dt); updCops(dt); updPlayer(dt); updShops(dt); updRobbery(dt); updArea(dt); updGPS(dt); updHeli(dt); updBoats(dt); updJobs(dt); updExtras(dt); updDayNight(dt); updCheats(dt); updMission(dt); if (window.updTest) updTest(dt); if (atTest) updRedButton(dt);
+  updPeds(dt); updCops(dt); updPlayer(dt); updShops(dt); updRobbery(dt); updArea(dt); updGPS(dt); updHeli(dt); updBoats(dt); updJobs(dt); updExtras(dt); updDayNight(dt); updCheats(dt); updProj(dt); updCalls(dt); updHeatHud(); updMission(dt); if (window.updTest) updTest(dt); if (atTest) updRedButton(dt);
   for (const n of npcs) n.update(dt, new V3(), false);
   for (const c of cars) if (!c.asleep || !c.synced) { syncCar(c, a); c.synced = c.asleep; }
   for (const p of props) { p.mesh.position.lerpVectors(p.prevPos, p.pos, a); p.mesh.quaternion.slerpQuaternions(p.prevQ, p.q, a); }
@@ -9395,7 +9606,7 @@ updCamera(0, true);
 initTest(); initShops();
 requestAnimationFrame(t => { last = t; frame(t); });
 // test hooks
-window.G = { get SPAWN() { return SPAWN; }, get HOSPITAL() { return HOSPITAL; }, get POLICE_HQ() { return POLICE_HQ; }, get KEY2() { return KEY2; }, get KEY3() { return KEY3; }, get BIZLOTS() { return BIZLOTS; }, get STORES() { return STORES; }, nearestWalk, get cops() { return cops; }, get boats() { return boats; }, get boating() { return boating; }, boardBoat, get PKGS() { return PKGS; }, get GPS() { return GPS; }, pl, get clockH() { return clockH; }, get camera() { return camera; }, get jason() { return jason; }, VEH, hitPanels, get fxParts() { return fxParts; }, chips, sheetFor, setTime(h) { clockH = h; }, solids, addSolid, box, scene, get T3() { return THREE; }, Ped, OUTFITS, COP_OUTFIT, peds, Car, explode, damageCar, get shake() { return shake; }, overview(x, z, zoom) { camera.zoom = zoom; camera.updateProjectionMatrix(); camT.set(x, 0, z); window.FREEZE = 1; }, player, cars, jason, get driving() { return driving; }, toggleCar, heightAt, stats, setDriving(c) { driving = c; jason.setVisible(false); document.body.classList.add('incar'); }, get physMs() { return physMs; }, get frameMs() { return frameMs; }, touch, keys, props, updCamera };
+window.G = { get SPAWN() { return SPAWN; }, get HOSPITAL() { return HOSPITAL; }, get POLICE_HQ() { return POLICE_HQ; }, get KEY2() { return KEY2; }, get KEY3() { return KEY3; }, get BIZLOTS() { return BIZLOTS; }, get STORES() { return STORES; }, nearestWalk, get cops() { return cops; }, get peds() { return peds; }, get HEAT() { return HEAT; }, get boats() { return boats; }, get boating() { return boating; }, boardBoat, get PKGS() { return PKGS; }, get GPS() { return GPS; }, pl, get clockH() { return clockH; }, get camera() { return camera; }, get jason() { return jason; }, VEH, hitPanels, get fxParts() { return fxParts; }, chips, sheetFor, setTime(h) { clockH = h; }, solids, addSolid, box, scene, get T3() { return THREE; }, Ped, OUTFITS, COP_OUTFIT, peds, Car, explode, damageCar, get shake() { return shake; }, overview(x, z, zoom) { camera.zoom = zoom; camera.updateProjectionMatrix(); camT.set(x, 0, z); window.FREEZE = 1; }, player, cars, jason, get driving() { return driving; }, toggleCar, heightAt, stats, setDriving(c) { driving = c; jason.setVisible(false); document.body.classList.add('incar'); }, get physMs() { return physMs; }, get frameMs() { return frameMs; }, touch, keys, props, updCamera };
 })();
 </script>
 </body>

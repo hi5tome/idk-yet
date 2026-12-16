@@ -1,0 +1,99 @@
+name: probe
+
+# Test run only: measures the Mac build server (CPU, memory, free disk before and after
+# clearing space) and checks that the build tools install and start. No game files are used.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/probe.yml']
+
+permissions:
+  contents: write
+
+env:
+  ENGINE_REPO: https://github.com/seedds/nxnative
+  ENGINE_SHA: 44d46a07dabf00689d91e9f21962e43e1255e18f
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - name: Machine
+        run: |
+          {
+            echo "## Machine"
+            echo '```'
+            sw_vers
+            echo "cpu: $(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) cores"
+            echo "memory: $(( $(sysctl -n hw.memsize) / 1073741824 )) GB"
+            ls -d /Applications/Xcode*.app
+            echo '```'
+            echo "## Disk before"
+            echo '```'; df -h / /System/Volumes/Data; echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Select Xcode 27.2
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i -e iphoneos -e macosx
+
+      - name: Clear space (other Xcodes, simulators, unused toolchains)
+        run: |
+          t0=$(date +%s)
+          for x in /Applications/Xcode*.app; do
+            case "$(readlink -f "$x")" in */Xcode_27.2.app) ;; *) [ -L "$x" ] || sudo rm -rf "$x" & ;; esac
+          done
+          xcrun simctl delete all >/dev/null 2>&1 || true
+          xcrun simctl runtime delete all >/dev/null 2>&1 || true
+          sudo rm -rf /Library/Developer/CoreSimulator/Images/* ~/Library/Developer/CoreSimulator/* &
+          sudo rm -rf ~/Library/Android /usr/local/share/dotnet ~/.dotnet ~/hostedtoolcache/CodeQL \
+                      /Users/runner/hostedtoolcache/go /Users/runner/hostedtoolcache/Ruby \
+                      /Users/runner/hostedtoolcache/node /Users/runner/hostedtoolcache/PyPy \
+                      /usr/local/lib/node_modules ~/.ghcup ~/.rustup /opt/homebrew/Caskroom/* &
+          wait
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          {
+            echo "## Disk after clearing ($(( $(date +%s) - t0 )) s)"
+            echo '```'; df -h / /System/Volumes/Data; echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Install build tools
+        run: |
+          t0=$(date +%s)
+          brew install xcodegen zstd glslang
+          python3 --version
+          git clone --filter=blob:none --no-checkout "$ENGINE_REPO" engine
+          git -C engine checkout -q "$ENGINE_SHA"
+          python3 -m venv venv
+          venv/bin/pip install -q -r engine/.github/requirements/tools.txt
+          echo "tools: $(( $(date +%s) - t0 )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the engine starts
+        run: |
+          cd engine
+          ../venv/bin/python scripts/build_ipa_from_nsp.py --help | head -5
+          file dm/tools/nx_extract_bin/nx_extract
+          dm/tools/nx_extract_bin/nx_extract --help 2>&1 | head -5 || true
+          ls dm/games/01007EF00011E000
+          {
+            echo "## Result"
+            echo "engine $ENGINE_SHA starts; Breath of the Wild profile present."
+            echo '```'; df -h /System/Volumes/Data; echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Save report to the reports branch
+        if: always()
+        run: |
+          cp "$GITHUB_STEP_SUMMARY" /tmp/probe.md || echo "no summary" > /tmp/probe.md
+          git init -q rep && cd rep
+          git checkout -q -b reports
+          cp /tmp/probe.md probe.md
+          git add probe.md
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "probe report ${GITHUB_RUN_ID}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" reports

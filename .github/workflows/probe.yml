@@ -2,6 +2,7 @@ name: probe
 
 # Test run only: measures the Mac build server (CPU, memory, free disk before and after
 # clearing space) and checks that the build tools install and start. No game files are used.
+# Every step's full output goes into one report, pushed to the "reports" branch.
 
 on:
   workflow_dispatch:
@@ -18,82 +19,107 @@ env:
   HOMEBREW_NO_AUTO_UPDATE: 1
   HOMEBREW_NO_INSTALL_CLEANUP: 1
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   probe:
     runs-on: xcode-27
     timeout-minutes: 40
     steps:
       - name: Machine
+        id: machine
         run: |
+          R="$RUNNER_TEMP/report.md"; echo "R=$R" >> "$GITHUB_ENV"
           {
+            echo "# Probe $GITHUB_RUN_ID"
             echo "## Machine"
-            echo '```'
             sw_vers
             echo "cpu: $(sysctl -n machdep.cpu.brand_string), $(sysctl -n hw.ncpu) cores"
             echo "memory: $(( $(sysctl -n hw.memsize) / 1073741824 )) GB"
             ls -d /Applications/Xcode*.app
-            echo '```'
             echo "## Disk before"
-            echo '```'; df -h / /System/Volumes/Data; echo '```'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
+            df -h / /System/Volumes/Data
+          } 2>&1 | tee -a "$R"
 
       - name: Select Xcode 27.2
-        run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
-          xcodebuild -version
-          xcodebuild -showsdks | grep -i -e iphoneos -e macosx
-
-      - name: Clear space (other Xcodes, simulators, unused toolchains)
-        run: |
-          t0=$(date +%s)
-          for x in /Applications/Xcode*.app; do
-            case "$(readlink -f "$x")" in */Xcode_27.2.app) ;; *) [ -L "$x" ] || sudo rm -rf "$x" & ;; esac
-          done
-          xcrun simctl delete all >/dev/null 2>&1 || true
-          xcrun simctl runtime delete all >/dev/null 2>&1 || true
-          sudo rm -rf /Library/Developer/CoreSimulator/Images/* ~/Library/Developer/CoreSimulator/* &
-          sudo rm -rf ~/Library/Android /usr/local/share/dotnet ~/.dotnet ~/hostedtoolcache/CodeQL \
-                      /Users/runner/hostedtoolcache/go /Users/runner/hostedtoolcache/Ruby \
-                      /Users/runner/hostedtoolcache/node /Users/runner/hostedtoolcache/PyPy \
-                      /usr/local/lib/node_modules ~/.ghcup ~/.rustup /opt/homebrew/Caskroom/* &
-          wait
-          sudo xcode-select -s /Applications/Xcode_27.2.app
-          {
-            echo "## Disk after clearing ($(( $(date +%s) - t0 )) s)"
-            echo '```'; df -h / /System/Volumes/Data; echo '```'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Install build tools
-        run: |
-          t0=$(date +%s)
-          brew install xcodegen zstd glslang
-          python3 --version
-          git clone --filter=blob:none --no-checkout "$ENGINE_REPO" engine
-          git -C engine checkout -q "$ENGINE_SHA"
-          python3 -m venv venv
-          venv/bin/pip install -q -r engine/.github/requirements/tools.txt
-          echo "tools: $(( $(date +%s) - t0 )) s" | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Check the engine starts
-        run: |
-          cd engine
-          ../venv/bin/python scripts/build_ipa_from_nsp.py --help | head -5
-          file dm/tools/nx_extract_bin/nx_extract
-          dm/tools/nx_extract_bin/nx_extract --help 2>&1 | head -5 || true
-          ls dm/games/01007EF00011E000
-          {
-            echo "## Result"
-            echo "engine $ENGINE_SHA starts; Breath of the Wild profile present."
-            echo '```'; df -h /System/Volumes/Data; echo '```'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Save report to the reports branch
+        id: xcode
         if: always()
         run: |
-          cp "$GITHUB_STEP_SUMMARY" /tmp/probe.md || echo "no summary" > /tmp/probe.md
-          git init -q rep && cd rep
-          git checkout -q -b reports
-          cp /tmp/probe.md probe.md
+          {
+            echo "## Xcode"
+            X=$(ls -d /Applications/Xcode_27.2*.app 2>/dev/null | head -1)
+            echo "using: ${X:-none found}"
+            [ -n "$X" ] && sudo xcode-select -s "$X"
+            xcodebuild -version
+            xcodebuild -showsdks | grep -i -e iphoneos -e macosx
+          } 2>&1 | tee -a "$R"; exit ${PIPESTATUS[0]}
+
+      - name: Clear space
+        id: clear
+        if: always()
+        run: |
+          t0=$(date +%s)
+          {
+            echo "## Clear space"
+            KEEP=$(xcode-select -p | sed 's#/Contents/Developer##')
+            echo "keep: $KEEP"
+            for x in /Applications/Xcode*.app; do
+              [ -L "$x" ] && continue
+              [ "$x" = "$KEEP" ] && continue
+              echo "remove $x"; sudo rm -rf "$x" &
+            done
+            xcrun simctl delete all || true
+            xcrun simctl runtime delete all || true
+            sudo rm -rf /Library/Developer/CoreSimulator/Images/* ~/Library/Developer/CoreSimulator/* \
+                        ~/Library/Android /usr/local/share/dotnet ~/.dotnet ~/.ghcup ~/.rustup \
+                        "$RUNNER_TOOL_CACHE"/CodeQL "$RUNNER_TOOL_CACHE"/go "$RUNNER_TOOL_CACHE"/Ruby \
+                        "$RUNNER_TOOL_CACHE"/node "$RUNNER_TOOL_CACHE"/PyPy &
+            wait
+            echo "took $(( $(date +%s) - t0 )) s"
+            df -h / /System/Volumes/Data
+          } 2>&1 | tee -a "$R"
+
+      - name: Install build tools
+        id: tools
+        if: always()
+        run: |
+          t0=$(date +%s)
+          {
+            echo "## Tools"
+            brew install xcodegen zstd glslang 2>&1 | tail -3
+            python3 --version
+            git clone -q --filter=blob:none --no-checkout "$ENGINE_REPO" engine
+            git -C engine checkout -q "$ENGINE_SHA" && echo "engine at $ENGINE_SHA"
+            python3 -m venv venv
+            venv/bin/pip install -q -r engine/.github/requirements/tools.txt 2>&1 | tail -3
+            echo "took $(( $(date +%s) - t0 )) s"
+          } 2>&1 | tee -a "$R"; exit ${PIPESTATUS[0]}
+
+      - name: Check the engine starts
+        id: engine
+        if: always()
+        run: |
+          {
+            echo "## Engine"
+            cd engine
+            ../venv/bin/python scripts/build_ipa_from_nsp.py --help | head -3
+            file dm/tools/nx_extract_bin/nx_extract
+            ls dm/games/01007EF00011E000
+            echo "## Disk at end"
+            df -h /System/Volumes/Data
+          } 2>&1 | tee -a "$R"; exit ${PIPESTATUS[0]}
+
+      - name: Save report
+        if: always()
+        run: |
+          {
+            echo "## Step results"
+            echo "machine=${{ steps.machine.outcome }} xcode=${{ steps.xcode.outcome }} clear=${{ steps.clear.outcome }} tools=${{ steps.tools.outcome }} engine=${{ steps.engine.outcome }}"
+          } >> "$R"
+          mkdir rep && cd rep && git init -q && git checkout -q -b reports
+          cp "$R" probe.md
           git add probe.md
-          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "probe report ${GITHUB_RUN_ID}"
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m "probe report $GITHUB_RUN_ID"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" reports

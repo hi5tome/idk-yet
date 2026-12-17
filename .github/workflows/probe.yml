@@ -63,11 +63,11 @@ jobs:
           t0=$(date +%s)
           {
             echo "## Clear space"
-            KEEP=$(xcode-select -p | sed 's#/Contents/Developer##')
+            KEEP=$(cd "$(xcode-select -p)/../.." && pwd -P)
             echo "keep: $KEEP"
             for x in /Applications/Xcode*.app; do
               [ -L "$x" ] && continue
-              [ "$x" = "$KEEP" ] && continue
+              [ "$(cd "$x" && pwd -P)" = "$KEEP" ] && continue
               echo "remove $x"; sudo rm -rf "$x" &
             done
             xcrun simctl delete all || true
